@@ -1,4 +1,4 @@
-﻿import { engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+﻿import { engine, Entity, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
@@ -14,30 +14,41 @@ export interface StationState {
   shieldCooldownUntil: number
 }
 
-const TURRET_MODEL = 'assets/models/turret.glb'
-const TURRET_MODEL_BASE_Y = -1.1226213168019064
-
 class Battlestations {
   stations: StationState[] = []
   localStationIndex: number = 0
 
   init(): void {
     SceneLayout.turretPositions.forEach((position, index) => {
-      // Visual: shared turret GLB (BMG_ARENA turret, ~2.83 x 1.94 x 1.95 m).
+      // Primitive turret: base block + forward barrel.
       const entity = engine.addEntity()
-      GltfContainer.create(entity, { src: TURRET_MODEL })
       Transform.create(entity, {
-        position: Vector3.create(position.x, 1.0 - TURRET_MODEL_BASE_Y, position.z),
-        scale: Vector3.One()
+        position: Vector3.create(position.x, position.y - 0.55, position.z),
+        scale: Vector3.create(1.8, 1.1, 1.6)
+      })
+      MeshRenderer.setBox(entity)
+      MeshCollider.setBox(entity)
+      Material.setPbrMaterial(entity, {
+        albedoColor: Color4.fromHexString('#5a6b7d'),
+        emissiveColor: { r: 0.1, g: 0.6, b: 0.9 },
+        emissiveIntensity: 0.4,
+        metallic: 0.7,
+        roughness: 0.35
       })
 
-      // Invisible collider keeps players from walking through the turret base.
-      const colliderEntity = engine.addEntity()
-      Transform.create(colliderEntity, {
-        position: Vector3.create(position.x, 1.0, position.z),
-        scale: Vector3.create(2.8, 1.0, 1.95)
+      const barrel = engine.addEntity()
+      Transform.create(barrel, {
+        position: Vector3.create(position.x, position.y + 0.7, position.z + 1.1),
+        scale: Vector3.create(0.35, 0.35, 2.0)
       })
-      MeshCollider.setBox(colliderEntity)
+      MeshRenderer.setBox(barrel)
+      Material.setPbrMaterial(barrel, {
+        albedoColor: Color4.fromHexString('#2f3b4c'),
+        emissiveColor: { r: 0.1, g: 0.6, b: 0.9 },
+        emissiveIntensity: 0.3,
+        metallic: 0.8,
+        roughness: 0.3
+      })
 
       // Shield bubble.
       const shieldEntity = engine.addEntity()
@@ -133,4 +144,3 @@ class Battlestations {
 }
 
 export const battlestations = new Battlestations()
-

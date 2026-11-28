@@ -1,4 +1,4 @@
-﻿import { engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+﻿import { engine, Entity, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout } from '../config'
 
@@ -22,41 +22,25 @@ function createInvisibleBoxCollider(position: Vector3, size: Vector3): Entity {
   return entity
 }
 
-function createGltf(position: Vector3, src: string, scale: Vector3 = Vector3.One()): Entity {
-  const entity = engine.addEntity()
-  GltfContainer.create(entity, { src })
-  Transform.create(entity, { position, scale })
-  return entity
-}
-
-
 class Arena {
   init(): void {
-    // Ground: BMG_ARENA grass patches cover the full 64x32 layout (4x2 grid).
-    for (const gx of [8, 24, 40, 56, 72]) {
-      for (const gz of [8, 24, 40, 56, 72]) {
-        createGltf(Vector3.create(gx, -0.03, gz), 'assets/models/baseGrass.glb')
-      }
-    }
+    // Ground slab (primitive, replaces grass GLB).
+    createBox(Vector3.create(40, -0.25, 40), Vector3.create(80, 0.5, 80), Color4.fromHexString('#1a2a1f'))
 
-    // Main battlestation deck (walkable). Visual stays primitive for now.
+    // Main battlestation deck.
     createBox(SceneLayout.deckPosition, SceneLayout.deckSize, Color4.fromHexString('#263445'))
-    // Deck edge stripe facing the boss.
     createBox(
       Vector3.create(SceneLayout.deckPosition.x, SceneLayout.deckPosition.y + 0.1, SceneLayout.deckPosition.z + SceneLayout.deckSize.z / 2 - 0.3),
       Vector3.create(SceneLayout.deckSize.x, 0.15, 0.6),
       Color4.fromHexString('#e8a33d')
     )
 
-
-    // Boss arena platform: BMG_ARENA Area3 visual on top of a walkable collider slab.
-    createGltf(SceneLayout.bossPlatformPosition, 'assets/models/Area3.glb')
+    // Boss arena platform (primitive visual + collider).
+    createBox(SceneLayout.bossPlatformPosition, SceneLayout.bossPlatformSize, Color4.fromHexString('#1d2733'))
     createInvisibleBoxCollider(
       Vector3.create(SceneLayout.bossPlatformPosition.x, 0.5, SceneLayout.bossPlatformPosition.z),
       SceneLayout.bossPlatformSize
     )
-
-
 
     // Penalty / limbo spectator platform (hidden from the battlestation deck).
     createBox(
@@ -74,14 +58,3 @@ class Arena {
 }
 
 export const arena = new Arena()
-
-
-
-
-
-
-
-
-
-
-
