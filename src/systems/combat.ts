@@ -40,7 +40,7 @@ class CombatSystem {
     const target = hydra.getHead(targetHead.headIndex)?.position
     if (!target) return
 
-    const origin = npcAlly.muzzlePosition ?? SceneLayout.turretPositions[0]
+    const origin = npcAlly.getMuzzlePosition()
     const direction = Vector3.normalize(Vector3.subtract(target, origin))
 
     spawnLaserBeam(origin, target, Color4.create(0.2, 0.8, 1, 1), 160)
@@ -137,5 +137,6 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+
 
 

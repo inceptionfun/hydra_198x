@@ -20,6 +20,7 @@ export function toggleDebugPanel(): void {
 }
 
 function fmtTime(totalSeconds: number): string {
+  if (totalSeconds >= 360000) return ''
   const s = Math.max(0, Math.floor(totalSeconds))
   const minutes = Math.floor(s / 60)
   const seconds = s % 60
@@ -224,5 +225,6 @@ function debugRow(label: string, value: number, onDec: () => void, onInc: () => 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
+
 
 

@@ -39,6 +39,7 @@ export function main(): void {
     bossAI.update(dt)
     limbo.update(dt)
     hydra.update(dt)
+    npcAlly.update(dt)
     battlestations.update(dt)
   }, 1, 'hydra-198x-systems')
 }
@@ -50,6 +51,7 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
+
 
 
 

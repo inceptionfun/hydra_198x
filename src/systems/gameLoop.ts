@@ -1,5 +1,5 @@
 ﻿// no engine import needed
-import { tuning } from '../config'
+import { INFINITE_TIMER, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
 import { battlestations } from '../entities/battlestation'
@@ -21,12 +21,16 @@ class GameLoop {
     session.clearWarningIfExpired()
 
     if (session.phase === 'running') {
-      const elapsed = (Date.now() - session.sessionStartedAt) / 1000
-      session.timeLeftSeconds = Math.max(0, tuning.sessionDurationSeconds - elapsed * tuning.timerSpeed)
+      if (!INFINITE_TIMER) {
+        const elapsed = (Date.now() - session.sessionStartedAt) / 1000
+        session.timeLeftSeconds = Math.max(0, tuning.sessionDurationSeconds - elapsed * tuning.timerSpeed)
+        if (session.timeLeftSeconds <= 0) {
+          this.endSession('defeat')
+          return
+        }
+      }
 
-      if (session.timeLeftSeconds <= 0) {
-        this.endSession('defeat')
-      } else if (hydra.coreHp <= 0) {
+      if (hydra.coreHp <= 0) {
         this.endSession('victory')
       }
 
@@ -37,7 +41,7 @@ class GameLoop {
   private beginSession(): void {
     session.phase = 'running'
     session.sessionStartedAt = Date.now()
-    session.timeLeftSeconds = tuning.sessionDurationSeconds
+    session.timeLeftSeconds = INFINITE_TIMER ? 999999 : tuning.sessionDurationSeconds
     session.localPlayerHealth = session.localPlayerMaxHealth
     session.localPlayerDown = false
     audio.playCue('turret_hum')
@@ -57,7 +61,7 @@ class GameLoop {
   restart(): void {
     session.phase = 'running'
     session.sessionStartedAt = Date.now()
-    session.timeLeftSeconds = tuning.sessionDurationSeconds
+    session.timeLeftSeconds = INFINITE_TIMER ? 999999 : tuning.sessionDurationSeconds
     session.localPlayerHealth = session.localPlayerMaxHealth
     session.localPlayerDown = false
     session.localPlayerLimboUntil = 0
@@ -82,5 +86,6 @@ class GameLoop {
 }
 
 export const gameLoop = new GameLoop()
+
 
 

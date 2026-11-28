@@ -22,6 +22,7 @@ export const SceneLayout = {
 }
 
 export const NPC_ALLY = true
+export const INFINITE_TIMER = true
 
 export interface TuningConfig {
   sessionDurationSeconds: number
@@ -86,6 +87,7 @@ export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+
 
 
 
