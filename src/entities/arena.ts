@@ -58,7 +58,12 @@ class Arena {
     createGltf(Vector3.create(8, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
     createGltf(Vector3.create(56, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
 
-    // Penalty / limbo spectator platform.
+    // Penalty / limbo spectator platform (hidden from the battlestation deck).
+    createBox(
+      Vector3.create(SceneLayout.limboPosition.x - 4, SceneLayout.limboPosition.y - 1, SceneLayout.limboPosition.z + 2),
+      Vector3.create(0.8, 8, 10),
+      Color4.create(0.02, 0.02, 0.05, 0.85)
+    )
     createBox(SceneLayout.limboPosition, Vector3.create(6, 1, 6), Color4.fromHexString('#3a1f2b'))
     createBox(
       Vector3.create(SceneLayout.limboPosition.x, SceneLayout.limboPosition.y + 0.8, SceneLayout.limboPosition.z),
@@ -69,3 +74,4 @@ class Arena {
 }
 
 export const arena = new Arena()
+

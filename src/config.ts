@@ -5,13 +5,13 @@ export const SceneLayout = {
   deckSize: Vector3.create(56, 1, 12),
   bossPlatformPosition: Vector3.create(32, 0.5, 24),
   bossPlatformSize: Vector3.create(22, 1, 8),
-  limboPosition: Vector3.create(58, 2.5, 20),
-  limboCameraTarget: Vector3.create(32, 8, 24),
-  corePosition: Vector3.create(32, 7, 24),
+  limboPosition: Vector3.create(60, 6, 4),
+  limboCameraTarget: Vector3.create(32, 8.5, 24),
+  corePosition: Vector3.create(32, 8.5, 24),
   hydraHeadPositions: [
-    Vector3.create(20, 8, 24),
-    Vector3.create(32, 10.5, 24),
-    Vector3.create(44, 8, 24)
+    Vector3.create(20, 9, 24),
+    Vector3.create(32, 5, 24),
+    Vector3.create(44, 9, 24)
   ],
   turretPositions: [
     Vector3.create(16, 1.2, 8),
@@ -75,3 +75,4 @@ export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+

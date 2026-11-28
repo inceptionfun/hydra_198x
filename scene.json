@@ -1,6 +1,7 @@
 {
   "ecs7": true,
   "runtimeVersion": "7",
+  "skyboxConfig": { "fixedTime": 0 },
   "display": {
     "title": "HYDRA-198X: BATTLESTATION CO-OP RAID",
     "description": "GAME OVER 2026 Game Jam  5-minute co-op boss raid. Three battlestation turrets, inertial periscope aiming, regenerating hydra heads and telegraphed Dragon Breath. Sync the three head kills to expose the core, then burn it before the clock hits zero.",
