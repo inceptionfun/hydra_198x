@@ -4,7 +4,7 @@
   "skyboxConfig": { "fixedTime": 0 },
   "display": {
     "title": "HYDRA-198X: BATTLESTATION CO-OP RAID",
-    "description": "GAME OVER 2026 Game Jam  5-minute co-op boss raid. Three battlestation turrets, inertial periscope aiming, regenerating hydra heads and telegraphed Dragon Breath. Sync the three head kills to expose the core, then burn it before the clock hits zero.",
+    "description": "GAME OVER 2026 Game Jam - 5-minute co-op boss raid. Three battlestation turrets, inertial periscope aiming, regenerating hydra heads and telegraphed Dragon Breath. Sync the three head kills to expose the core, then burn it before the clock hits zero.",
     "navmapThumbnail": "images/scene-thumbnail.png",
     "favicon": "favicon_asset"
   },
@@ -14,11 +14,14 @@
     "email": ""
   },
   "main": "bin/index.js",
-  "tags": [],
+  "tags": ["game"],
   "scene": {
     "parcels": [
-      "0,0", "1,0", "2,0", "3,0",
-      "0,1", "1,1", "2,1", "3,1"
+      "0,4", "1,4", "2,4", "3,4", "4,4",
+      "0,3", "1,3", "2,3", "3,3", "4,3",
+      "0,2", "1,2", "2,2", "3,2", "4,2",
+      "0,1", "1,1", "2,1", "3,1", "4,1",
+      "0,0", "1,0", "2,0", "3,0", "4,0"
     ],
     "base": "0,0"
   },
@@ -26,20 +29,20 @@
     {
       "name": "spawn_alpha",
       "default": true,
-      "position": { "x": 16, "y": 1.2, "z": 8 },
-      "cameraTarget": { "x": 32, "y": 8, "z": 24 }
+      "position": { "x": 24, "y": 1.2, "z": 32 },
+      "cameraTarget": { "x": 40, "y": 8.5, "z": 48 }
     },
     {
       "name": "spawn_bravo",
       "default": false,
-      "position": { "x": 32, "y": 1.2, "z": 8 },
-      "cameraTarget": { "x": 32, "y": 8, "z": 24 }
+      "position": { "x": 40, "y": 1.2, "z": 32 },
+      "cameraTarget": { "x": 40, "y": 8.5, "z": 48 }
     },
     {
       "name": "spawn_charlie",
       "default": false,
-      "position": { "x": 48, "y": 1.2, "z": 8 },
-      "cameraTarget": { "x": 32, "y": 8, "z": 24 }
+      "position": { "x": 56, "y": 1.2, "z": 32 },
+      "cameraTarget": { "x": 40, "y": 8.5, "z": 48 }
     }
   ],
   "requiredPermissions": [

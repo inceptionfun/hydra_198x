@@ -40,8 +40,8 @@ function createZoneLabel(position: Vector3, text: string, color: Color4): Entity
 class Arena {
   init(): void {
     // Ground: BMG_ARENA grass patches cover the full 64x32 layout (4x2 grid).
-    for (const gx of [8, 24, 40, 56]) {
-      for (const gz of [8, 24]) {
+    for (const gx of [8, 24, 40, 56, 72]) {
+      for (const gz of [8, 24, 40, 56, 72]) {
         createGltf(Vector3.create(gx, -0.03, gz), 'assets/models/baseGrass.glb')
       }
     }
@@ -63,17 +63,17 @@ class Arena {
     )
 
     // Side battlestation structures: BMG_ARENA gamedev5 booths as set dressing.
-    createGltf(Vector3.create(8, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
-    createGltf(Vector3.create(56, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
+    createGltf(Vector3.create(16, 0, 40), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
+    createGltf(Vector3.create(64, 0, 40), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
 
     // Low-poly zone pylons flanking the neutral zone.
-    createGltf(Vector3.create(8, 0, 14), 'assets/models/zone_pylon.glb')
-    createGltf(Vector3.create(56, 0, 14), 'assets/models/zone_pylon.glb')
+    createGltf(Vector3.create(16, 0, 38), 'assets/models/zone_pylon.glb')
+    createGltf(Vector3.create(64, 0, 38), 'assets/models/zone_pylon.glb')
 
     // Zone labels (billboarded).
-    createZoneLabel(Vector3.create(32, 13, 24), 'ZONE A // HYDRA ARENA', Color4.fromHexString('#ff4f6b'))
-    createZoneLabel(Vector3.create(32, 6, 8), 'NEUTRAL ZONE // FIRING PLATFORM', Color4.fromHexString('#ffd34d'))
-    createZoneLabel(Vector3.create(60, 10, 4), 'ZONE B // PENALTY LIMBO', Color4.fromHexString('#6a4c93'))
+    createZoneLabel(Vector3.create(40, 13, 48), 'ZONE A // HYDRA ARENA', Color4.fromHexString('#ff4f6b'))
+    createZoneLabel(Vector3.create(40, 6, 32), 'NEUTRAL ZONE // FIRING PLATFORM', Color4.fromHexString('#ffd34d'))
+    createZoneLabel(Vector3.create(68, 10, 28), 'ZONE B // PENALTY LIMBO', Color4.fromHexString('#6a4c93'))
 
     // Penalty / limbo spectator platform (hidden from the battlestation deck).
     createBox(
@@ -91,6 +91,7 @@ class Arena {
 }
 
 export const arena = new Arena()
+
 
 
 

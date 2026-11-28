@@ -1,22 +1,22 @@
 ﻿import { Vector3 } from '@dcl/sdk/math'
 
 export const SceneLayout = {
-  deckPosition: Vector3.create(32, 0.5, 8),
+  deckPosition: Vector3.create(40, 0.5, 32),
   deckSize: Vector3.create(56, 1, 12),
-  bossPlatformPosition: Vector3.create(32, 0.5, 24),
+  bossPlatformPosition: Vector3.create(40, 0.5, 48),
   bossPlatformSize: Vector3.create(22, 1, 8),
-  limboPosition: Vector3.create(60, 6, 4),
-  limboCameraTarget: Vector3.create(32, 8.5, 24),
-  corePosition: Vector3.create(32, 8.5, 24),
+  limboPosition: Vector3.create(68, 6, 28),
+  limboCameraTarget: Vector3.create(40, 8.5, 48),
+  corePosition: Vector3.create(40, 8.5, 48),
   hydraHeadPositions: [
-    Vector3.create(20, 9, 24),
-    Vector3.create(32, 5, 24),
-    Vector3.create(44, 9, 24)
+    Vector3.create(28, 9, 48),
+    Vector3.create(40, 5, 48),
+    Vector3.create(52, 9, 48)
   ],
   turretPositions: [
-    Vector3.create(16, 1.2, 8),
-    Vector3.create(32, 1.2, 8),
-    Vector3.create(48, 1.2, 8)
+    Vector3.create(24, 1.2, 32),
+    Vector3.create(40, 1.2, 32),
+    Vector3.create(56, 1.2, 32)
   ],
   turretNames: ['ALPHA', 'BRAVO', 'CHARLIE']
 }
@@ -75,4 +75,5 @@ export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+
 
