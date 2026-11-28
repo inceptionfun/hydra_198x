@@ -23,6 +23,7 @@ export const SceneLayout = {
 
 export const NPC_ALLY = true
 export const INFINITE_TIMER = true
+export const BOT_PLAYER = true
 
 export interface TuningConfig {
   sessionDurationSeconds: number
@@ -46,6 +47,9 @@ export interface TuningConfig {
   limboSeconds: number
   npcShotDamage: number
   npcShotCooldownSeconds: number
+  botFireCooldownSeconds: number
+  botMissChance: number
+  botDamageScale: number
 }
 
 export const defaultTuning: TuningConfig = {
@@ -69,7 +73,10 @@ export const defaultTuning: TuningConfig = {
   projectileDamage: 14,
   limboSeconds: 60,
   npcShotDamage: 5,
-  npcShotCooldownSeconds: 1.1
+  npcShotCooldownSeconds: 1.1,
+  botFireCooldownSeconds: 0.65,
+  botMissChance: 0.3,
+  botDamageScale: 0.8
 }
 
 export const tuning: TuningConfig = { ...defaultTuning }

@@ -20,6 +20,7 @@ class SessionManager {
 
   private _players = new Set<string>()
   allyCount: number = 1
+  botCount: number = 1
 
   constructor() {
     const local = getPlayer()
@@ -42,7 +43,7 @@ class SessionManager {
   }
 
   get combatantCount(): number {
-    return Math.max(1, this._players.size + this.allyCount)
+    return Math.max(1, this._players.size + this.allyCount + this.botCount)
   }
 
   get hydraHpScale(): number {
@@ -91,6 +92,7 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
 
 
 

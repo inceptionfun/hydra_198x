@@ -5,6 +5,7 @@ import { hydra } from './entities/hydra'
 import { npcAlly } from './entities/npcAlly'
 
 import { bossAI } from './systems/bossAI'
+import { botPlayer } from './systems/botPlayer'
 import { combat } from './systems/combat'
 import { gameLoop } from './systems/gameLoop'
 import { limbo } from './systems/limbo'
@@ -37,6 +38,7 @@ export function main(): void {
     periscope.update(dt)
     combat.update(dt)
     bossAI.update(dt)
+    botPlayer.update(dt)
     limbo.update(dt)
     hydra.update(dt)
     npcAlly.update(dt)
@@ -51,6 +53,7 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
+
 
 
 
