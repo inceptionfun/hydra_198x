@@ -1,4 +1,4 @@
-﻿import { engine, Entity, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+﻿import { engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout } from '../config'
 
@@ -15,22 +15,30 @@ function createBox(position: Vector3, size: Vector3, color: Color4, collider: bo
   return entity
 }
 
-function createSphere(position: Vector3, radius: number, color: Color4): Entity {
+function createInvisibleBoxCollider(position: Vector3, size: Vector3): Entity {
   const entity = engine.addEntity()
-  Transform.create(entity, { position, scale: Vector3.create(radius * 2, radius * 2, radius * 2) })
-  MeshRenderer.setSphere(entity)
-  MeshCollider.setSphere(entity)
-  Material.setPbrMaterial(entity, {
-    albedoColor: color,
-    metallic: 0.3,
-    roughness: 0.6
-  })
+  Transform.create(entity, { position, scale: size })
+  MeshCollider.setBox(entity)
+  return entity
+}
+
+function createGltf(position: Vector3, src: string, scale: Vector3 = Vector3.One()): Entity {
+  const entity = engine.addEntity()
+  GltfContainer.create(entity, { src })
+  Transform.create(entity, { position, scale })
   return entity
 }
 
 class Arena {
   init(): void {
-    // Main battlestation deck.
+    // Ground: BMG_ARENA grass patches cover the full 64x32 layout (4x2 grid).
+    for (const gx of [8, 24, 40, 56]) {
+      for (const gz of [8, 24]) {
+        createGltf(Vector3.create(gx, -0.03, gz), 'assets/models/baseGrass.glb')
+      }
+    }
+
+    // Main battlestation deck (walkable). Visual stays primitive for now.
     createBox(SceneLayout.deckPosition, SceneLayout.deckSize, Color4.fromHexString('#263445'))
     // Deck edge stripe facing the boss.
     createBox(
@@ -38,16 +46,25 @@ class Arena {
       Vector3.create(SceneLayout.deckSize.x, 0.15, 0.6),
       Color4.fromHexString('#e8a33d')
     )
-    // Boss platform and back wall.
-    createBox(SceneLayout.bossPlatformPosition, SceneLayout.bossPlatformSize, Color4.fromHexString('#1d2733'))
-    createBox(
-      Vector3.create(SceneLayout.bossPlatformPosition.x, 4, SceneLayout.bossPlatformPosition.z + SceneLayout.bossPlatformSize.z / 2),
-      Vector3.create(SceneLayout.bossPlatformSize.x, 8, 0.8),
-      Color4.fromHexString('#141b24')
+
+    // Boss arena platform: BMG_ARENA Area3 visual on top of a walkable collider slab.
+    createGltf(SceneLayout.bossPlatformPosition, 'assets/models/Area3.glb')
+    createInvisibleBoxCollider(
+      Vector3.create(SceneLayout.bossPlatformPosition.x, 0.5, SceneLayout.bossPlatformPosition.z),
+      SceneLayout.bossPlatformSize
     )
+
+    // Side battlestation structures: BMG_ARENA gamedev5 booths as set dressing.
+    createGltf(Vector3.create(8, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
+    createGltf(Vector3.create(56, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
+
     // Penalty / limbo spectator platform.
     createBox(SceneLayout.limboPosition, Vector3.create(6, 1, 6), Color4.fromHexString('#3a1f2b'))
-    createSphere(SceneLayout.limboPosition, 0.6, Color4.fromHexString('#ff4f6b'))
+    createBox(
+      Vector3.create(SceneLayout.limboPosition.x, SceneLayout.limboPosition.y + 0.8, SceneLayout.limboPosition.z),
+      Vector3.create(0.8, 0.8, 0.8),
+      Color4.fromHexString('#ff4f6b')
+    )
   }
 }
 
