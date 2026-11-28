@@ -19,6 +19,8 @@ class SessionManager {
   headshots: number = 0
 
   private _players = new Set<string>()
+  private _limboPlayers = new Set<string>()
+  private _playerOrder: string[] = []
   allyCount: number = 0
   botCount: number = 1
   swarmDebuffUntil: number = 0
@@ -28,14 +30,18 @@ class SessionManager {
     if (local) {
       this.localPlayerId = local.userId
       this._players.add(local.userId)
+      this._playerOrder.push(local.userId)
     }
 
     onEnterScene((player) => {
       this._players.add(player.userId)
+      if (!this._playerOrder.includes(player.userId)) this._playerOrder.push(player.userId)
     })
 
     onLeaveScene((userId) => {
       this._players.delete(userId)
+      this._playerOrder = this._playerOrder.filter((id) => id !== userId)
+      this._limboPlayers.delete(userId)
     })
   }
 
@@ -43,8 +49,22 @@ class SessionManager {
     return Math.max(1, this._players.size)
   }
 
+  get activePlayerCount(): number {
+    return Math.max(1, [...this._players].filter((id) => !this._limboPlayers.has(id)).length)
+  }
+
+  getPlayerStationIndex(userId: string): number {
+    const idx = this._playerOrder.indexOf(userId)
+    return idx >= 0 ? idx % 3 : 0
+  }
+
+  setPlayerInLimbo(userId: string, inLimbo: boolean): void {
+    if (inLimbo) this._limboPlayers.add(userId)
+    else this._limboPlayers.delete(userId)
+  }
+
   get combatantCount(): number {
-    return Math.max(1, this._players.size + this.allyCount + this.botCount)
+    return Math.max(1, this.activePlayerCount + this.allyCount + this.botCount)
   }
 
   get hydraHpScale(): number {
@@ -52,7 +72,7 @@ class SessionManager {
   }
 
   get damageScale(): number {
-    return getDamageScale(this.playerCount)
+    return getDamageScale(this.activePlayerCount)
   }
 
   get localPlayerInLimbo(): boolean {
@@ -105,6 +125,11 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
+
+
+
+
 
 
 

@@ -2,6 +2,7 @@
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
+import { session } from '../state/session'
 
 export interface StationState {
   index: number
@@ -19,6 +20,7 @@ class Battlestations {
   localStationIndex: number = 0
 
   init(): void {
+    this.localStationIndex = session.getPlayerStationIndex(session.localPlayerId)
     SceneLayout.turretPositions.forEach((position, index) => {
       // Modular low-poly turret GLB.
       const entity = engine.addEntity()
@@ -122,4 +124,5 @@ class Battlestations {
 }
 
 export const battlestations = new Battlestations()
+
 

@@ -13,6 +13,7 @@ class LimboController {
     if (session.localPlayerDown) return
 
     session.localPlayerDown = true
+    session.setPlayerInLimbo(session.localPlayerId, true)
     session.localPlayerLimboUntil = Date.now() + tuning.limboSeconds * 1000
     session.localPlayerHealth = 0
     this.lastLimboSecond = -1
@@ -42,6 +43,7 @@ class LimboController {
 
   private reviveLocalPlayer(): void {
     session.localPlayerDown = false
+    session.setPlayerInLimbo(session.localPlayerId, false)
     session.localPlayerHealth = session.localPlayerMaxHealth
 
     const station = battlestations.getStation(battlestations.localStationIndex)
@@ -61,4 +63,5 @@ class LimboController {
 }
 
 export const limbo = new LimboController()
+
 

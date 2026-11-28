@@ -14,6 +14,7 @@
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
+import { battlestations } from '../entities/battlestation'
 import { session } from '../state/session'
 
 class PeriscopeController {
@@ -26,13 +27,13 @@ class PeriscopeController {
   init(): void {
     this.cameraAreaEntity = engine.addEntity()
     Transform.create(this.cameraAreaEntity, {
-      position: SceneLayout.turretPositions[0],
+      position: SceneLayout.turretPositions[battlestations.localStationIndex],
       scale: Vector3.create(3, 3, 3)
     })
 
     this.reticleEntity = engine.addEntity()
     Transform.create(this.reticleEntity, {
-      position: Vector3.add(SceneLayout.turretPositions[0], Vector3.scale(Vector3.Forward(), 20)),
+      position: Vector3.add(SceneLayout.turretPositions[battlestations.localStationIndex], Vector3.scale(Vector3.Forward(), 20)),
       scale: Vector3.create(0.35, 0.35, 0.35)
     })
     MeshRenderer.setSphere(this.reticleEntity)
@@ -54,7 +55,7 @@ class PeriscopeController {
     this.isPeriscope = !this.isPeriscope
 
     if (this.isPeriscope) {
-      const station = SceneLayout.turretPositions[0]
+      const station = SceneLayout.turretPositions[battlestations.localStationIndex]
       CameraModeArea.createOrReplace(this.cameraAreaEntity, {
         area: Vector3.create(3, 3, 3),
         mode: CameraType.CT_FIRST_PERSON
@@ -107,5 +108,6 @@ class PeriscopeController {
 }
 
 export const periscope = new PeriscopeController()
+
 
 
