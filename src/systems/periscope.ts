@@ -69,8 +69,8 @@ class PeriscopeController {
   }
 
   update(dt: number): void {
+    if (!Transform.has(engine.CameraEntity)) return
     const camera = Transform.get(engine.CameraEntity)
-    if (!camera) return
 
     if (this.isPeriscope) {
       const targetDir = Vector3.rotate(Vector3.Forward(), camera.rotation)
@@ -105,3 +105,4 @@ class PeriscopeController {
 }
 
 export const periscope = new PeriscopeController()
+

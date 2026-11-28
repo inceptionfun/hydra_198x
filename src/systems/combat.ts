@@ -25,7 +25,7 @@ class CombatSystem {
   }
 
   private resolveShot(): void {
-    const camera = Transform.get(engine.CameraEntity)
+    const camera = Transform.has(engine.CameraEntity) ? Transform.get(engine.CameraEntity) : undefined
     const origin = camera ? camera.position : SceneLayout.turretPositions[0]
     const direction = periscope.aimDirection
 
@@ -86,3 +86,4 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+

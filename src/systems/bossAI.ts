@@ -93,7 +93,7 @@ class BossAI {
         }
       }
     } else {
-      audio.playCue('projectile_warning')
+      audio.playCue('projectile_impact')
       if (station) {
         const blocked = station.shieldActive
         const remaining = blocked ? 0 : battlestations.applyDamage(station, tuning.projectileDamage)
@@ -128,4 +128,5 @@ class BossAI {
 }
 
 export const bossAI = new BossAI()
+
 
