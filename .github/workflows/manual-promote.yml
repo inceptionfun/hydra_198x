@@ -1,0 +1,30 @@
+name: Promote environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        type: choice
+        options:
+          - testing
+          - prod
+        required: true
+        description: Environment
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install npm packages
+        run: npm install
+      - name: Build scene
+        run: npm run build:ci
+      - name: Deploy scene
+        run: npm run deploy:${{ inputs.env }}

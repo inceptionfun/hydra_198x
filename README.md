@@ -56,3 +56,8 @@ src/
   source of truth until a host-authoritative / server-authoritative pass is added.
 - Debug panel is temporary; hide it for release by keeping `hudState.debugOpen = false`
   or removing the debug panel call in `ui/hud.tsx`.
+
+## Pitch & Submission
+- `PITCH.md`  pitch text and design notes (UA + EN)
+- `ITCH.md`  ready-to-use itch.io page content, tags, screenshot plan
+- `CREDITS.md`  Freesound audio credits
