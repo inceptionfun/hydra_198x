@@ -10,3 +10,5 @@ assets/audio/_raw/
 preview.out.log
 preview.err.log
 screenshots/
+
+.editor/
