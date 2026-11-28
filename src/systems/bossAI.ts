@@ -3,7 +3,6 @@ import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
-import { spawnBurst } from '../core/vfx'
 import { battlestations } from '../entities/battlestation'
 import { session } from '../state/session'
 import { limbo } from './limbo'
@@ -82,7 +81,6 @@ class BossAI {
 
     if (this.attackKind === 'dragonBreath') {
       audio.playCue('dragon_breath')
-      this.animateDragonBreath()
 
       if (station) {
         const blocked = station.shieldActive
@@ -98,7 +96,6 @@ class BossAI {
         const blocked = station.shieldActive
         const remaining = blocked ? 0 : battlestations.applyDamage(station, tuning.projectileDamage)
         events.projectileHit.emit({ damage: tuning.projectileDamage, blocked })
-        spawnBurst(station.position, blocked ? Color4.create(0, 1, 1, 1) : Color4.Red(), 14, 1)
         if (!blocked && remaining <= 0) {
           limbo.sendLocalPlayerToLimbo()
         }
@@ -108,10 +105,6 @@ class BossAI {
     this.nextAttackAt = Date.now() + tuning.bossAttackIntervalSeconds * 1000
   }
 
-  private animateDragonBreath(): void {
-    spawnBurst(Vector3.create(40, 2, 44), Color4.Red(), 50, 3)
-    spawnBurst(Vector3.create(40, 2, 36), Color4.Yellow(), 35, 2)
-  }
 
   reset(): void {
     this.nextAttackAt = Date.now() + tuning.bossAttackIntervalSeconds * 1000
@@ -135,3 +128,4 @@ class BossAI {
 }
 
 export const bossAI = new BossAI()
+

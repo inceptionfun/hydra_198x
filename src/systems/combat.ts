@@ -1,8 +1,9 @@
 ﻿import { engine, Transform } from '@dcl/sdk/ecs'
-import { Vector3 } from '@dcl/sdk/math'
-import { SceneLayout, tuning } from '../config'
+import { Color4, Vector3 } from '@dcl/sdk/math'
+import { AUTO_PLAY, SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
+import { spawnLaserBeam } from '../core/vfx'
 import { hydra } from '../entities/hydra'
 import { periscope } from './periscope'
 import { session } from '../state/session'
@@ -18,22 +19,67 @@ class CombatSystem {
   update(dt: number): void {
     if (session.phase !== 'running') return
 
+    if (AUTO_PLAY) {
+      this.updateAutoPlay()
+      return
+    }
+
     if (periscope.firePressed() && Date.now() >= this.nextFireAt) {
       this.nextFireAt = Date.now() + tuning.shotCooldownSeconds * 1000
       this.resolveShot()
     }
   }
 
-  private resolveShot(): void {
+  private updateAutoPlay(): void {
+    if (Date.now() < this.nextFireAt) return
+    this.nextFireAt = Date.now() + tuning.shotCooldownSeconds * 1000
+
+    const origin = this.getOrigin()
+    const target = this.pickAutoTarget()
+
+    if (!target) return
+
+    const direction = Vector3.normalize(Vector3.subtract(target, origin))
+    periscope.aimDirection = direction
+    this.resolveShot(origin, direction)
+  }
+
+  private getOrigin(): Vector3 {
     const camera = Transform.has(engine.CameraEntity) ? Transform.get(engine.CameraEntity) : undefined
-    const origin = camera ? camera.position : SceneLayout.turretPositions[0]
-    const direction = periscope.aimDirection
+    return camera ? camera.position : SceneLayout.turretPositions[0]
+  }
+
+  private pickAutoTarget(): Vector3 | null {
+    if (hydra.coreVulnerable) return SceneLayout.corePosition
+
+    for (const head of hydra.heads) {
+      if (!head.down) return head.position
+    }
+
+    return null
+  }
+
+  private resolveShot(originOverride?: Vector3, directionOverride?: Vector3): void {
+    const origin = originOverride ?? this.getOrigin()
+    const direction = directionOverride ?? periscope.aimDirection
 
     events.shotFired.emit({ origin, direction })
     audio.playCue('shot', origin)
 
     const damage = tuning.baseShotDamage * session.damageScale
     const hit = this.raycastHydra(origin, direction)
+
+    let target: Vector3
+
+    if (hit?.core) {
+      target = SceneLayout.corePosition
+    } else if (hit?.headIndex !== undefined) {
+      target = hydra.getHead(hit.headIndex)?.position ?? Vector3.add(origin, Vector3.scale(direction, 30))
+    } else {
+      target = Vector3.add(origin, Vector3.scale(direction, 30))
+    }
+
+    spawnLaserBeam(origin, target, Color4.Red(), 140)
 
     if (!hit) {
       session.recordShot(false, false)
@@ -91,6 +137,3 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
-
-
-

@@ -1,5 +1,6 @@
-﻿import { engine, Entity, ParticleSystem, Transform } from '@dcl/sdk/ecs'
-import { Color4, Vector3 } from '@dcl/sdk/math'
+﻿import { engine, Entity, Material, MeshRenderer, ParticleSystem, Transform } from '@dcl/sdk/ecs'
+import * as utils from '@dcl-sdk/utils'
+import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 
 function burstColor(color: Color4): { r: number; g: number; b: number; a: number } {
   return { r: color.r, g: color.g, b: color.b, a: color.a }
@@ -31,6 +32,31 @@ export function spawnBurst(position: Vector3, color: Color4, count = 24, radius 
     }
   })
 
+  return entity
+}
+
+export function spawnLaserBeam(origin: Vector3, target: Vector3, color: Color4, durationMs = 120): Entity {
+  const delta = Vector3.subtract(target, origin)
+  let distance = Vector3.distance(origin, target)
+  if (distance < 0.01) distance = 0.01
+
+  const mid = Vector3.add(origin, Vector3.scale(delta, 0.5))
+  const entity = engine.addEntity()
+  Transform.create(entity, {
+    position: mid,
+    scale: Vector3.create(0.08, 0.08, distance),
+    rotation: Quaternion.fromLookAt(origin, target)
+  })
+  MeshRenderer.setBox(entity)
+  Material.setPbrMaterial(entity, {
+    albedoColor: color,
+    emissiveColor: { r: color.r, g: color.g, b: color.b },
+    emissiveIntensity: 4,
+    metallic: 0,
+    roughness: 0.3
+  })
+
+  utils.timers.setTimeout(() => engine.removeEntity(entity), durationMs)
   return entity
 }
 

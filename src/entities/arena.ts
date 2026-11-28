@@ -55,12 +55,6 @@ class Arena {
       Color4.fromHexString('#e8a33d')
     )
 
-    // Threat cue: a red warning laser rakes the left edge of the platform.
-    createBox(
-      Vector3.create(12, 1.6, 36),
-      Vector3.create(0.15, 0.15, 20),
-      Color4.create(1, 0, 0, 0.9)
-    )
 
     // Boss arena platform: BMG_ARENA Area3 visual on top of a walkable collider slab.
     createGltf(SceneLayout.bossPlatformPosition, 'assets/models/Area3.glb')
@@ -98,6 +92,7 @@ class Arena {
 }
 
 export const arena = new Arena()
+
 
 
 

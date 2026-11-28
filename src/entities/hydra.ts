@@ -4,7 +4,7 @@ import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
-import { spawnBurst, spawnCoreExplosion } from '../core/vfx'
+import { spawnLaserBeam } from '../core/vfx'
 
 export interface HeadState {
   index: number
@@ -78,7 +78,6 @@ class Hydra {
     const damage = Math.max(1, Math.round(rawDamage))
     head.hp -= damage
 
-    spawnBurst(head.position, Color4.Yellow(), 16, 1.1)
     audio.playCue('hit_armor', head.position)
 
     const lethal = head.hp <= 0
@@ -94,7 +93,6 @@ class Hydra {
     const damage = Math.max(1, Math.round(rawDamage))
     this.coreHp -= damage
 
-    spawnBurst(SceneLayout.corePosition, Color4.Yellow(), 20, 1.4)
     audio.playCue('hit_core', SceneLayout.corePosition)
 
     const lethal = this.coreHp <= 0
@@ -103,10 +101,8 @@ class Hydra {
     if (lethal) {
       this.coreHp = 0
       this.phaseLabel = 'CORE DESTROYED'
-      spawnCoreExplosion(SceneLayout.corePosition)
+      spawnLaserBeam(SceneLayout.corePosition, Vector3.add(SceneLayout.corePosition, Vector3.create(0, 6, 0)), Color4.Yellow(), 400)
       audio.playCue('explosion', SceneLayout.corePosition)
-      utils.timers.setTimeout(() => spawnCoreExplosion(Vector3.add(SceneLayout.corePosition, Vector3.create(2.5, 0, 0))), 350)
-      utils.timers.setTimeout(() => spawnCoreExplosion(Vector3.add(SceneLayout.corePosition, Vector3.create(-2.5, 0, 0))), 700)
     }
 
     this.applyCoreVisuals()
@@ -135,7 +131,6 @@ class Hydra {
     head.downUntil = Date.now() + tuning.headRegenSeconds * 1000
     head.hp = 0
     audio.playCue('head_down', head.position)
-    spawnBurst(head.position, Color4.Red(), 30, 1.8)
     this.applyHeadVisuals(head)
   }
 
@@ -144,7 +139,6 @@ class Hydra {
     head.maxHp = Math.round(tuning.headBaseHp * Math.pow(tuning.headHpScalePerDown, head.downCount))
     head.hp = head.maxHp
     audio.playCue('head_regrow', head.position)
-    spawnBurst(head.position, Color4.Purple(), 25, 1.6)
     this.applyHeadVisuals(head)
   }
 
@@ -181,4 +175,5 @@ class Hydra {
 }
 
 export const hydra = new Hydra()
+
 
