@@ -2,6 +2,7 @@
 import * as utils from '@dcl-sdk/utils'
 import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
+import { session } from '../state/session'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
 import { spawnLaserBeam } from '../core/vfx'
@@ -33,8 +34,9 @@ class Hydra {
   phaseLabel: string = 'IDLE'
 
   init(): void {
-    this.coreHp = tuning.coreHp
-    this.coreMaxHp = tuning.coreHp
+    const hpScale = session.hydraHpScale
+    this.coreHp = Math.round(tuning.coreHp * hpScale)
+    this.coreMaxHp = this.coreHp
 
     SceneLayout.hydraHeadPositions.forEach((position, index) => {
       const entity = engine.addEntity()
@@ -49,8 +51,8 @@ class Hydra {
         index,
         entity,
         position,
-        hp: tuning.headBaseHp,
-        maxHp: tuning.headBaseHp,
+        hp: Math.round(tuning.headBaseHp * hpScale),
+        maxHp: Math.round(tuning.headBaseHp * hpScale),
         down: false,
         downUntil: 0,
         downCount: 0
@@ -136,7 +138,7 @@ class Hydra {
 
   private reviveHead(head: HeadState): void {
     head.down = false
-    head.maxHp = Math.round(tuning.headBaseHp * Math.pow(tuning.headHpScalePerDown, head.downCount))
+    head.maxHp = Math.round(tuning.headBaseHp * Math.pow(tuning.headHpScalePerDown, head.downCount) * session.hydraHpScale)
     head.hp = head.maxHp
     audio.playCue('head_regrow', head.position)
     this.applyHeadVisuals(head)
@@ -148,12 +150,13 @@ class Hydra {
   }
 
   reset(): void {
-    this.coreHp = tuning.coreHp
-    this.coreMaxHp = tuning.coreHp
+    const hpScale = session.hydraHpScale
+    this.coreHp = Math.round(tuning.coreHp * hpScale)
+    this.coreMaxHp = this.coreHp
     this.coreVulnerable = false
     for (const head of this.heads) {
-      head.hp = tuning.headBaseHp
-      head.maxHp = tuning.headBaseHp
+      head.hp = Math.round(tuning.headBaseHp * hpScale)
+      head.maxHp = head.hp
       head.down = false
       head.downUntil = 0
       head.downCount = 0
@@ -175,5 +178,7 @@ class Hydra {
 }
 
 export const hydra = new Hydra()
+
+
 
 

@@ -1,5 +1,5 @@
 ﻿import { getPlayer, onEnterScene, onLeaveScene } from '@dcl/sdk/players'
-import { defaultTuning, getDamageScale } from '../config'
+import { defaultTuning, getDamageScale, getHydraHpScale } from '../config'
 
 export type GamePhase = 'idle' | 'running' | 'victory' | 'defeat'
 
@@ -19,6 +19,7 @@ class SessionManager {
   headshots: number = 0
 
   private _players = new Set<string>()
+  allyCount: number = 1
 
   constructor() {
     const local = getPlayer()
@@ -38,6 +39,14 @@ class SessionManager {
 
   get playerCount(): number {
     return Math.max(1, this._players.size)
+  }
+
+  get combatantCount(): number {
+    return Math.max(1, this._players.size + this.allyCount)
+  }
+
+  get hydraHpScale(): number {
+    return getHydraHpScale(this.combatantCount)
   }
 
   get damageScale(): number {
@@ -82,5 +91,6 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
 
 

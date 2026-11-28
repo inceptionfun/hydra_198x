@@ -1,10 +1,11 @@
 ﻿import { engine, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
-import { AUTO_PLAY, SceneLayout, tuning } from '../config'
+import { NPC_ALLY, SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
 import { spawnLaserBeam } from '../core/vfx'
 import { hydra } from '../entities/hydra'
+import { npcAlly } from '../entities/npcAlly'
 import { periscope } from './periscope'
 import { session } from '../state/session'
 
@@ -15,14 +16,12 @@ interface RaycastHit {
 
 class CombatSystem {
   private nextFireAt: number = 0
+  private npcNextFireAt: number = 0
 
   update(dt: number): void {
     if (session.phase !== 'running') return
 
-    if (AUTO_PLAY) {
-      this.updateAutoPlay()
-      return
-    }
+    if (NPC_ALLY) this.updateNpc()
 
     if (periscope.firePressed() && Date.now() >= this.nextFireAt) {
       this.nextFireAt = Date.now() + tuning.shotCooldownSeconds * 1000
@@ -30,38 +29,34 @@ class CombatSystem {
     }
   }
 
-  private updateAutoPlay(): void {
-    if (Date.now() < this.nextFireAt) return
-    this.nextFireAt = Date.now() + tuning.shotCooldownSeconds * 1000
+  private updateNpc(): void {
+    if (Date.now() < this.npcNextFireAt) return
+    this.npcNextFireAt = Date.now() + tuning.npcShotCooldownSeconds * 1000
 
-    const origin = this.getOrigin()
-    const target = this.pickAutoTarget()
+    // NPC only attacks heads. It never damages the core, so it cannot solo the raid.
+    const targetHead = this.pickNpcTarget()
+    if (!targetHead) return
 
+    const target = hydra.getHead(targetHead.headIndex)?.position
     if (!target) return
 
+    const origin = Transform.has(npcAlly.entity) ? Transform.get(npcAlly.entity).position : SceneLayout.turretPositions[0]
     const direction = Vector3.normalize(Vector3.subtract(target, origin))
-    periscope.aimDirection = direction
-    this.resolveShot(origin, direction)
+
+    spawnLaserBeam(origin, target, Color4.create(0.2, 0.8, 1, 1), 160)
+    hydra.damageHead(targetHead.headIndex, tuning.npcShotDamage)
   }
 
-  private getOrigin(): Vector3 {
-    const camera = Transform.has(engine.CameraEntity) ? Transform.get(engine.CameraEntity) : undefined
-    return camera ? camera.position : SceneLayout.turretPositions[0]
-  }
-
-  private pickAutoTarget(): Vector3 | null {
-    if (hydra.coreVulnerable) return SceneLayout.corePosition
-
+  private pickNpcTarget(): { headIndex: number } | null {
     for (const head of hydra.heads) {
-      if (!head.down) return head.position
+      if (!head.down) return { headIndex: head.index }
     }
-
     return null
   }
 
-  private resolveShot(originOverride?: Vector3, directionOverride?: Vector3): void {
-    const origin = originOverride ?? this.getOrigin()
-    const direction = directionOverride ?? periscope.aimDirection
+  private resolveShot(): void {
+    const origin = this.getOrigin()
+    const direction = periscope.aimDirection
 
     events.shotFired.emit({ origin, direction })
     audio.playCue('shot', origin)
@@ -96,6 +91,11 @@ class CombatSystem {
       session.recordShot(true, true)
       hydra.damageHead(hit.headIndex, damage)
     }
+  }
+
+  private getOrigin(): Vector3 {
+    const camera = Transform.has(engine.CameraEntity) ? Transform.get(engine.CameraEntity) : undefined
+    return camera ? camera.position : SceneLayout.turretPositions[0]
   }
 
   private raycastHydra(origin: Vector3, direction: Vector3): RaycastHit | null {
@@ -137,3 +137,4 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+

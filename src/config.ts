@@ -21,7 +21,7 @@ export const SceneLayout = {
   turretNames: ['ALPHA', 'BRAVO', 'CHARLIE']
 }
 
-export const AUTO_PLAY = true
+export const NPC_ALLY = true
 
 export interface TuningConfig {
   sessionDurationSeconds: number
@@ -43,6 +43,8 @@ export interface TuningConfig {
   projectileTelegraphSeconds: number
   projectileDamage: number
   limboSeconds: number
+  npcShotDamage: number
+  npcShotCooldownSeconds: number
 }
 
 export const defaultTuning: TuningConfig = {
@@ -64,7 +66,9 @@ export const defaultTuning: TuningConfig = {
   dragonBreathDamage: 34,
   projectileTelegraphSeconds: 1.1,
   projectileDamage: 14,
-  limboSeconds: 60
+  limboSeconds: 60,
+  npcShotDamage: 5,
+  npcShotCooldownSeconds: 1.1
 }
 
 export const tuning: TuningConfig = { ...defaultTuning }
@@ -73,10 +77,17 @@ export function resetTuning(): void {
   Object.assign(tuning, defaultTuning)
 }
 
+export function getHydraHpScale(combatants: number): number {
+  const n = Math.max(1, combatants)
+  return 1 + 0.4 * (n - 1)
+}
+
 export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+
+
 
 
 

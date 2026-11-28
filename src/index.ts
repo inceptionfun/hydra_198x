@@ -2,6 +2,7 @@
 import { arena } from './entities/arena'
 import { battlestations } from './entities/battlestation'
 import { hydra } from './entities/hydra'
+import { npcAlly } from './entities/npcAlly'
 
 import { bossAI } from './systems/bossAI'
 import { combat } from './systems/combat'
@@ -18,6 +19,7 @@ let debugToggleAt = 0
 export function main(): void {
   arena.init()
   hydra.init()
+  npcAlly.init()
   battlestations.init()
   periscope.init()
   bossAI.init()
@@ -48,5 +50,6 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
+
 
 
