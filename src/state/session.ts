@@ -19,7 +19,7 @@ class SessionManager {
   headshots: number = 0
 
   private _players = new Set<string>()
-  allyCount: number = 1
+  allyCount: number = 0
   botCount: number = 1
 
   constructor() {
@@ -92,6 +92,7 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
 
 
 

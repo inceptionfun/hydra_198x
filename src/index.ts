@@ -1,9 +1,9 @@
-﻿import { engine } from '@dcl/sdk/ecs'
+﻿import { engine, InputAction, inputSystem, PointerEventType } from '@dcl/sdk/ecs'
+import { NPC_ALLY } from './config'
 import { arena } from './entities/arena'
 import { battlestations } from './entities/battlestation'
 import { hydra } from './entities/hydra'
 import { npcAlly } from './entities/npcAlly'
-
 import { bossAI } from './systems/bossAI'
 import { botPlayer } from './systems/botPlayer'
 import { combat } from './systems/combat'
@@ -13,17 +13,16 @@ import { periscope } from './systems/periscope'
 import { initSync } from './net/sync'
 import { setupUi, toggleDebugPanel } from './ui/hud'
 
-import { InputAction, inputSystem, PointerEventType } from '@dcl/sdk/ecs'
-
 let debugToggleAt = 0
 
 export function main(): void {
   arena.init()
   hydra.init()
-  npcAlly.init()
+  if (NPC_ALLY) npcAlly.init()
   battlestations.init()
   periscope.init()
   bossAI.init()
+  botPlayer.init()
   limbo.update(0)
   combat.update(0)
 
@@ -32,7 +31,6 @@ export function main(): void {
   gameLoop.start()
 
   engine.addSystem((dt: number) => {
-    // Order is intentional: input -> simulation -> presentation.
     handleDebugToggle()
     gameLoop.update(dt)
     periscope.update(dt)
@@ -41,7 +39,7 @@ export function main(): void {
     botPlayer.update(dt)
     limbo.update(dt)
     hydra.update(dt)
-    npcAlly.update(dt)
+    if (NPC_ALLY) npcAlly.update(dt)
     battlestations.update(dt)
   }, 1, 'hydra-198x-systems')
 }
@@ -53,8 +51,3 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
-
-
-
-
-
