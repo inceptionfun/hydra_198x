@@ -18,3 +18,10 @@ README.md
 *.zip
 *.rar
 src
+
+# Unused heavy prototype assets (excluded from deploy until re-integrated)
+assets/models/gamedev5.glb
+assets/models/mech.glb
+assets/models/Area3.glb
+assets/models/baseGrass.glb
+assets/models/turret.glb

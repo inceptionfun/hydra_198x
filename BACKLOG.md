@@ -99,3 +99,34 @@
 - [ ] Mobile performance pass
 - [ ] Custom skybox textures (orbital stratosphere with CRT grid)
 - [ ] Sloyd/Tripo MCP for further asset generation
+
+---
+
+##  Pre-deadline priorities (Nov 30, 23:59 UTC)
+
+### P0  Full loop & state integrity
+- [ ] Full 5-minute run: spawn  victory / timeout  restart without soft-locks
+- [ ] `bossAI` vs `combat` vs GDD damage/hit alignment
+- [ ] Victory/defeat resets camera, turrets, heads, core, timers
+
+### P0  Multiplayer & Limbo edge cases
+- [ ] JIP mid-session shared boss HP/timer
+- [ ] Leave mid-fight cleanup
+- [ ] Limbo teleport restores camera mode cleanly
+- [ ] Round reset / victory / defeat camera state
+
+### P1  Performance & asset weight
+- [x] Heavy unused GLBs excluded from deploy via `.dclignore`
+- [ ] Verify final deploy uses only low-poly/modular assets
+- [ ] Collision and draw-call audit on turret/hydra parts
+
+### P1  Audio & juice
+- [ ] Verify `turret_hum_loop.mp3` seamless loop
+- [ ] Verify Dragon's Breath alarm timing
+- [ ] No clipping/fatigue on rapid `cannon_fire` / `armor_hit`
+- [ ] Pair audio with hit/core/victory VFX
+
+### P2  Freeze dev hooks & submission docs
+- [ ] Set `BOT_PLAYER = false`, `INFINITE_TIMER = false`, `NPC_ALLY = false` for final deploy
+- [ ] Disable debug panel / dev camera
+- [ ] Align README / ITCH / PITCH / CREDITS with final build and world link
