@@ -122,6 +122,10 @@ class Battlestations {
     Transform.getMutable(station.shieldEntity).scale = Vector3.Zero()
   }
 
+  resetAll(): void {
+    for (const station of this.stations) this.resetStation(station)
+  }
+
   private deactivateShield(station: StationState): void {
     station.shieldActive = false
     Transform.getMutable(station.shieldEntity).scale = Vector3.Zero()
@@ -129,3 +133,4 @@ class Battlestations {
 }
 
 export const battlestations = new Battlestations()
+

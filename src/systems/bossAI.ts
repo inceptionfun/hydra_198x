@@ -20,7 +20,7 @@ class BossAI {
   init(): void {
     this.warningEntity = engine.addEntity()
     Transform.create(this.warningEntity, {
-      position: Vector3.create(32, 0.15, 12),
+      position: Vector3.create(40, 0.15, 36),
       scale: Vector3.Zero()
     })
     MeshRenderer.setBox(this.warningEntity)
@@ -64,7 +64,7 @@ class BossAI {
     this.telegraphEndsAt = Date.now() + telegraphSeconds * 1000
 
     if (this.attackKind === 'dragonBreath') {
-      session.setWarning('DRAGON BREATH INBOUND - RAISE SHIELD!', telegraphSeconds)
+      session.setWarning("WARNING: DRAGON'S BREATH - BRACE!", telegraphSeconds)
       audio.playCue('dragon_breath_warning')
       events.dragonBreathWarning.emit({ duration: telegraphSeconds })
     } else {
@@ -109,17 +109,24 @@ class BossAI {
   }
 
   private animateDragonBreath(): void {
-    spawnBurst(Vector3.create(32, 2, 20), Color4.Red(), 50, 3)
-    spawnBurst(Vector3.create(32, 2, 12), Color4.Yellow(), 35, 2)
+    spawnBurst(Vector3.create(40, 2, 44), Color4.Red(), 50, 3)
+    spawnBurst(Vector3.create(40, 2, 36), Color4.Yellow(), 35, 2)
+  }
+
+  reset(): void {
+    this.nextAttackAt = Date.now() + tuning.bossAttackIntervalSeconds * 1000
+    this.telegraphActive = false
+    session.hudWarning = ''
+    this.updateTelegraphVisuals()
   }
 
   private updateTelegraphVisuals(): void {
     const t = Transform.getMutable(this.warningEntity)
     if (this.telegraphActive && this.attackKind === 'dragonBreath') {
-      t.position = Vector3.create(32, 0.15, 12)
+      t.position = Vector3.create(40, 0.15, 36)
       t.scale = Vector3.create(48, 0.2, 10)
     } else if (this.telegraphActive) {
-      t.position = battlestations.getLocalStation()?.position ?? Vector3.create(32, 1, 8)
+      t.position = battlestations.getLocalStation()?.position ?? Vector3.create(40, 1, 32)
       t.scale = Vector3.create(4, 0.2, 4)
     } else {
       t.scale = Vector3.Zero()
@@ -128,5 +135,3 @@ class BossAI {
 }
 
 export const bossAI = new BossAI()
-
-

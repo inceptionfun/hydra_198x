@@ -1,4 +1,5 @@
 ﻿import { engine, Entity, GltfContainer, Transform } from '@dcl/sdk/ecs'
+import * as utils from '@dcl-sdk/utils'
 import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
@@ -104,6 +105,8 @@ class Hydra {
       this.phaseLabel = 'CORE DESTROYED'
       spawnCoreExplosion(SceneLayout.corePosition)
       audio.playCue('explosion', SceneLayout.corePosition)
+      utils.timers.setTimeout(() => spawnCoreExplosion(Vector3.add(SceneLayout.corePosition, Vector3.create(2.5, 0, 0))), 350)
+      utils.timers.setTimeout(() => spawnCoreExplosion(Vector3.add(SceneLayout.corePosition, Vector3.create(-2.5, 0, 0))), 700)
     }
 
     this.applyCoreVisuals()
@@ -150,11 +153,32 @@ class Hydra {
     t.scale = head.down ? HEAD_DOWN_SCALE : HEAD_ALIVE_SCALE
   }
 
+  reset(): void {
+    this.coreHp = tuning.coreHp
+    this.coreMaxHp = tuning.coreHp
+    this.coreVulnerable = false
+    for (const head of this.heads) {
+      head.hp = tuning.headBaseHp
+      head.maxHp = tuning.headBaseHp
+      head.down = false
+      head.downUntil = 0
+      head.downCount = 0
+      this.applyHeadVisuals(head)
+    }
+    this.applyCoreVisuals()
+  }
+
   private applyCoreVisuals(): void {
     if (!this.coreEntity) return
     const t = Transform.getMutable(this.coreEntity)
-    t.scale = this.coreVulnerable && this.coreHp > 0 ? CORE_VULNERABLE_SCALE : CORE_ALIVE_SCALE
+    if (this.coreVulnerable && this.coreHp > 0) {
+      const pulse = 1 + Math.sin(Date.now() / 200) * 0.15
+      t.scale = Vector3.create(CORE_VULNERABLE_SCALE.x * pulse, CORE_VULNERABLE_SCALE.y * pulse, CORE_VULNERABLE_SCALE.z * pulse)
+    } else {
+      t.scale = CORE_ALIVE_SCALE
+    }
   }
 }
 
 export const hydra = new Hydra()
+

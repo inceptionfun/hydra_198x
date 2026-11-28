@@ -4,6 +4,8 @@ import { defaultTuning, resetTuning, tuning } from '../config'
 import { hydra } from '../entities/hydra'
 import { battlestations } from '../entities/battlestation'
 import { session } from '../state/session'
+import { periscope } from '../systems/periscope'
+import { gameLoop } from '../systems/gameLoop'
 
 export const hudState = {
   debugOpen: false
@@ -35,10 +37,11 @@ function uiComponent() {
   return [
     topHud(timerText, headsDown, corePercent),
     bottomPrompt(shieldReady),
-    session.phase === 'victory' ? endOverlay('VICTORY', 'Core destroyed. Hydra down.', timerText) : null,
-    session.phase === 'defeat' ? endOverlay('DEFEAT', 'Time expired. The Hydra survives.', timerText) : null,
+    session.phase === 'victory' ? endOverlay('MISSION ACCOMPLISHED', 'Core destroyed. Hydra down.', timerText, true) : null,
+    session.phase === 'defeat' ? endOverlay('MISSION FAILED', 'Time expired. The Hydra survives.', timerText, false) : null,
     session.localPlayerInLimbo ? limboOverlay(session.limboSecondsLeft) : null,
-    hudState.debugOpen ? debugPanel() : null
+    hudState.debugOpen ? debugPanel() : null,
+    periscope.isPeriscope ? periscopeAimLabel() : null
   ]
 }
 
@@ -97,7 +100,8 @@ function bottomPrompt(shieldReady: boolean) {
   )
 }
 
-function endOverlay(title: string, subtitle: string, timerText: string) {
+function endOverlay(title: string, subtitle: string, timerText: string, victory: boolean) {
+  const accuracy = (session.accuracy * 100).toFixed(0)
   return (
     <UiEntity
       uiTransform={{
@@ -112,10 +116,38 @@ function endOverlay(title: string, subtitle: string, timerText: string) {
       }}
       uiBackground={{ color: Color4.create(0, 0, 0, 0.55) }}
     >
-      <Label value={title} fontSize={52} color={Color4.Yellow()} textAlign="middle-center" />
+      <Label value={title} fontSize={52} color={victory ? Color4.Yellow() : Color4.Red()} textAlign="middle-center" />
       <Label value={subtitle} fontSize={20} color={Color4.White()} textAlign="middle-center" />
       <Label value={`CLEAR TIME: ${timerText}`} fontSize={18} color={Color4.create(0, 1, 1, 1)} textAlign="middle-center" />
-      <Label value="Instant replay placeholder" fontSize={14} color={Color4.Gray()} textAlign="middle-center" />
+      <Label
+        value={`SHOTS: ${session.shotsFired}   HITS: ${session.shotsHit}   ACCURACY: ${accuracy}%`}
+        fontSize={16}
+        color={Color4.White()}
+        textAlign="middle-center"
+      />
+      <UiEntity
+        uiTransform={{ width: 220, height: 48, margin: { top: 16 } }}
+        uiBackground={{ color: Color4.create(0.2, 0.9, 0.3, 1) }}
+        onMouseDown={() => gameLoop.restart()}
+      >
+        <Label value="[R] PLAY AGAIN" fontSize={18} color={Color4.Black()} textAlign="middle-center" />
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
+function periscopeAimLabel() {
+  return (
+    <UiEntity
+      uiTransform={{
+        display: 'flex',
+        positionType: 'absolute',
+        position: { left: '50%', top: '12%' },
+        width: 'auto',
+        height: 'auto'
+      }}
+    >
+      <Label value="[INERTIAL AIM]" fontSize={12} color={Color4.create(1, 0.85, 0.1, 1)} textAlign="middle-center" />
     </UiEntity>
   )
 }
@@ -192,4 +224,5 @@ function debugRow(label: string, value: number, onDec: () => void, onInc: () => 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
+
 

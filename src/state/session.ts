@@ -14,6 +14,9 @@ class SessionManager {
   localPlayerId: string = 'local'
   hudWarning: string = ''
   warningUntil: number = 0
+  shotsFired: number = 0
+  shotsHit: number = 0
+  headshots: number = 0
 
   private _players = new Set<string>()
 
@@ -60,7 +63,24 @@ class SessionManager {
       this.hudWarning = ''
     }
   }
+
+  recordShot(hit: boolean, headshot: boolean): void {
+    this.shotsFired += 1
+    if (hit) this.shotsHit += 1
+    if (headshot) this.headshots += 1
+  }
+
+  get accuracy(): number {
+    return this.shotsFired > 0 ? this.shotsHit / this.shotsFired : 0
+  }
+
+  resetStats(): void {
+    this.shotsFired = 0
+    this.shotsHit = 0
+    this.headshots = 0
+  }
 }
 
 export const session = new SessionManager()
+
 

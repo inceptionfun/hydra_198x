@@ -35,14 +35,19 @@ class CombatSystem {
     const damage = tuning.baseShotDamage * session.damageScale
     const hit = this.raycastHydra(origin, direction)
 
-    if (!hit) return
+    if (!hit) {
+      session.recordShot(false, false)
+      return
+    }
 
     if (hit.core) {
+      session.recordShot(true, false)
       hydra.damageCore(damage)
       return
     }
 
     if (hit.headIndex !== undefined) {
+      session.recordShot(true, true)
       hydra.damageHead(hit.headIndex, damage)
     }
   }
@@ -86,5 +91,6 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+
 
 

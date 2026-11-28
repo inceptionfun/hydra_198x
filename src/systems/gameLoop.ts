@@ -5,6 +5,7 @@ import { events } from '../core/events'
 import { battlestations } from '../entities/battlestation'
 import { hydra } from '../entities/hydra'
 import { session } from '../state/session'
+import { bossAI } from './bossAI'
 import { periscope } from './periscope'
 
 class GameLoop {
@@ -53,6 +54,21 @@ class GameLoop {
     }
   }
 
+  restart(): void {
+    session.phase = 'running'
+    session.sessionStartedAt = Date.now()
+    session.timeLeftSeconds = tuning.sessionDurationSeconds
+    session.localPlayerHealth = session.localPlayerMaxHealth
+    session.localPlayerDown = false
+    session.localPlayerLimboUntil = 0
+    session.hudWarning = ''
+    session.resetStats()
+    hydra.reset()
+    battlestations.resetAll()
+    bossAI.reset()
+    audio.playCue('turret_hum')
+  }
+
   private endSession(result: 'victory' | 'defeat'): void {
     session.phase = result
     if (result === 'victory') {
@@ -66,4 +82,5 @@ class GameLoop {
 }
 
 export const gameLoop = new GameLoop()
+
 
