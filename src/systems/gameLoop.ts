@@ -1,0 +1,68 @@
+﻿import { engine } from '@dcl/sdk/ecs'
+import { tuning } from '../config'
+import { audio } from '../core/audio'
+import { events } from '../core/events'
+import { battlestations } from '../entities/battlestation'
+import { hydra } from '../entities/hydra'
+import { session } from '../state/session'
+import { periscope } from './periscope'
+
+class GameLoop {
+  private started: boolean = false
+
+  start(): void {
+    if (this.started) return
+    this.started = true
+    this.beginSession()
+  }
+
+  update(dt: number): void {
+    session.clearWarningIfExpired()
+
+    if (session.phase === 'running') {
+      const elapsed = (Date.now() - session.sessionStartedAt) / 1000
+      session.timeLeftSeconds = Math.max(0, tuning.sessionDurationSeconds - elapsed * tuning.timerSpeed)
+
+      if (session.timeLeftSeconds <= 0) {
+        this.endSession('defeat')
+      } else if (hydra.coreHp <= 0) {
+        this.endSession('victory')
+      }
+
+      this.updateShieldInput()
+    }
+  }
+
+  private beginSession(): void {
+    session.phase = 'running'
+    session.sessionStartedAt = Date.now()
+    session.timeLeftSeconds = tuning.sessionDurationSeconds
+    session.localPlayerHealth = session.localPlayerMaxHealth
+    session.localPlayerDown = false
+    audio.playCue('turret_hum')
+  }
+
+  private updateShieldInput(): void {
+    if (periscope.shieldPressed()) {
+      const station = battlestations.getLocalStation()
+      if (station) battlestations.toggleShield(station)
+    }
+
+    if (periscope.togglePressed()) {
+      periscope.toggle()
+    }
+  }
+
+  private endSession(result: 'victory' | 'defeat'): void {
+    session.phase = result
+    if (result === 'victory') {
+      audio.playCue('victory_sting')
+      events.victory.emit({ timeLeft: session.timeLeftSeconds })
+    } else {
+      audio.playCue('defeat_sting')
+      events.defeat.emit({ timeLeft: session.timeLeftSeconds })
+    }
+  }
+}
+
+export const gameLoop = new GameLoop()

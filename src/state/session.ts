@@ -1,0 +1,65 @@
+﻿import { getPlayer, onEnterScene, onLeaveScene } from '@dcl/sdk/players'
+import { defaultTuning, getDamageScale, tuning } from '../config'
+
+export type GamePhase = 'idle' | 'running' | 'victory' | 'defeat'
+
+class SessionManager {
+  phase: GamePhase = 'idle'
+  timeLeftSeconds: number = defaultTuning.sessionDurationSeconds
+  sessionStartedAt: number = 0
+  localPlayerHealth: number = 100
+  localPlayerMaxHealth: number = 100
+  localPlayerDown: boolean = false
+  localPlayerLimboUntil: number = 0
+  localPlayerId: string = 'local'
+  hudWarning: string = ''
+  warningUntil: number = 0
+
+  private _players = new Set<string>()
+
+  constructor() {
+    const local = getPlayer()
+    if (local) {
+      this.localPlayerId = local.userId
+      this._players.add(local.userId)
+    }
+
+    onEnterScene((player) => {
+      this._players.add(player.userId)
+    })
+
+    onLeaveScene((userId) => {
+      this._players.delete(userId)
+    })
+  }
+
+  get playerCount(): number {
+    return Math.max(1, this._players.size)
+  }
+
+  get damageScale(): number {
+    return getDamageScale(this.playerCount)
+  }
+
+  get localPlayerInLimbo(): boolean {
+    return this.localPlayerDown && Date.now() < this.localPlayerLimboUntil
+  }
+
+  get limboSecondsLeft(): number {
+    if (!this.localPlayerDown) return 0
+    return Math.max(0, (this.localPlayerLimboUntil - Date.now()) / 1000)
+  }
+
+  setWarning(text: string, durationSeconds: number): void {
+    this.hudWarning = text
+    this.warningUntil = Date.now() + durationSeconds * 1000
+  }
+
+  clearWarningIfExpired(): void {
+    if (this.hudWarning && Date.now() >= this.warningUntil) {
+      this.hudWarning = ''
+    }
+  }
+}
+
+export const session = new SessionManager()

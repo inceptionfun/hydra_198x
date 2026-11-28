@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "skills": {
+    "add-3d-models": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "add-3d-models/SKILL.md",
+      "computedHash": "3dfe512aada3ec92a1409a1c5f150bdc7e138dfe14d0f7395807e7f3e6c6b4ad"
+    },
+    "audio-video": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "audio-video/SKILL.md",
+      "computedHash": "6b4cdbf997afe22c3d59df39a1ce612f2f617215b2ca00626ae1a34eead88777"
+    },
+    "build-ui": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "build-ui/SKILL.md",
+      "computedHash": "3b8d8222ccada153bfe951493c585a3c73c53587b000f1aa70da41b3df07649f"
+    },
+    "camera-control": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "camera-control/SKILL.md",
+      "computedHash": "fbfcdd31bef5e888e6588bd3ae10397f8b68e7cfa5bee509a639e6a41c0c7054"
+    },
+    "multiplayer-sync": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "multiplayer-sync/SKILL.md",
+      "computedHash": "eb4a9ee7ed09a7bf6df0982ec7ac755c63f346d787236cb691cd305ecc8b2fd2"
+    },
+    "particle-system": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "particle-system/SKILL.md",
+      "computedHash": "c56948eb2381eecfde19b7e7ad4e33a76c35cd39460bf8c800b3702e131cc794"
+    },
+    "sdk-scenes": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "sdk-scenes/SKILL.md",
+      "computedHash": "6bf5413d71e302f3a961978f798c7d664947414dcb01a98b3e8aa80a195495ac"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "ecs7": true,
+  "runtimeVersion": "7",
+  "display": {
+    "title": "HYDRA-198X: BATTLESTATION CO-OP RAID",
+    "description": "GAME OVER 2026 Game Jam - multiplayer co-op final boss raid. 5-minute arcade battlestation encounter against a cyber-hydra.",
+    "navmapThumbnail": "images/scene-thumbnail.png",
+    "favicon": "favicon_asset"
+  },
+  "owner": "",
+  "contact": {
+    "name": "inceptionfun",
+    "email": ""
+  },
+  "main": "bin/index.js",
+  "tags": [],
+  "scene": {
+    "parcels": [
+      "0,0", "1,0", "2,0", "3,0",
+      "0,1", "1,1", "2,1", "3,1"
+    ],
+    "base": "0,0"
+  },
+  "spawnPoints": [
+    {
+      "name": "spawn_alpha",
+      "default": true,
+      "position": { "x": 16, "y": 1.2, "z": 8 },
+      "cameraTarget": { "x": 32, "y": 8, "z": 24 }
+    },
+    {
+      "name": "spawn_bravo",
+      "default": false,
+      "position": { "x": 32, "y": 1.2, "z": 8 },
+      "cameraTarget": { "x": 32, "y": 8, "z": 24 }
+    },
+    {
+      "name": "spawn_charlie",
+      "default": false,
+      "position": { "x": 48, "y": 1.2, "z": 8 },
+      "cameraTarget": { "x": 32, "y": 8, "z": 24 }
+    }
+  ],
+  "requiredPermissions": [
+    "ALLOW_TO_MOVE_PLAYER_INSIDE_SCENE"
+  ],
+  "featureToggles": {
+    "voiceChat": "enabled",
+    "portableExperiences": "enabled"
+  }
+}

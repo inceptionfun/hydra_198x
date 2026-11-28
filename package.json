@@ -1,0 +1,33 @@
+{
+  "name": "hydra-198x-battlestation-raid",
+  "version": "0.1.0",
+  "description": "HYDRA-198X: BATTLESTATION CO-OP RAID - GAME OVER 2026 Game Jam vertical slice",
+  "scripts": {
+    "start": "sdk-commands start",
+    "build": "sdk-commands build",
+    "build:ci": "sdk-commands build",
+    "deploy:prod": "sdk-commands deploy -t linker-server.decentraland.org --skip-validations true",
+    "deploy:testing": "sdk-commands deploy -t linker-server.decentraland.today --skip-validations true",
+    "deploy:world": "sdk-commands deploy --target-content https://worlds-content-server.decentraland.org",
+    "deploy": "sdk-commands deploy",
+    "upgrade-sdk": "npm install --save-dev @dcl/sdk@latest",
+    "upgrade-sdk:next": "npm install --save-dev @dcl/sdk@next"
+  },
+  "devDependencies": {
+    "@dcl/js-runtime": "7.27.0",
+    "@dcl/sdk": "7.27.0"
+  },
+  "dependencies": {
+    "@dcl-sdk/utils": "^1.2.1"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=6.0.0"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 120,
+    "trailingComma": "none"
+  }
+}
