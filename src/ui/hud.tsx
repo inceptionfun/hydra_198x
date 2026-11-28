@@ -7,6 +7,7 @@ import { session } from '../state/session'
 import { periscope } from '../systems/periscope'
 import { gameLoop } from '../systems/gameLoop'
 import { RadarPanel } from './radar'
+import { BioHud } from './biohud'
 
 export const hudState = {
   debugOpen: false
@@ -37,8 +38,7 @@ function uiComponent() {
   const shieldReady = station ? Date.now() >= station.shieldCooldownUntil && !station.shieldActive : false
 
   return [
-    topHud(timerText, headsDown, corePercent),
-    bottomPrompt(shieldReady),
+    <BioHud timerText={timerText} corePercent={corePercent} />,
     session.phase === 'victory' ? endOverlay('MISSION ACCOMPLISHED', 'Core destroyed. Hydra down.', timerText, true) : null,
     session.phase === 'defeat' ? endOverlay('MISSION FAILED', 'Time expired. The Hydra survives.', timerText, false) : null,
     session.localPlayerInLimbo ? limboOverlay(session.limboSecondsLeft) : null,
@@ -227,6 +227,7 @@ function debugRow(label: string, value: number, onDec: () => void, onInc: () => 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
+
 
 
 
