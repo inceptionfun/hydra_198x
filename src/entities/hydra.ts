@@ -1,5 +1,5 @@
-﻿import { engine, Entity, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
-import { Color4, Vector3 } from '@dcl/sdk/math'
+﻿import { engine, Entity, GltfContainer, Transform } from '@dcl/sdk/ecs'
+import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
@@ -16,6 +16,13 @@ export interface HeadState {
   downCount: number
 }
 
+const HYDRA_HEAD_MODEL = 'assets/models/hydra_head.glb'
+const HYDRA_CORE_MODEL = 'assets/models/hydra_core.glb'
+const HEAD_ALIVE_SCALE = Vector3.One()
+const HEAD_DOWN_SCALE = Vector3.create(0.25, 0.25, 0.25)
+const CORE_ALIVE_SCALE = Vector3.One()
+const CORE_VULNERABLE_SCALE = Vector3.create(1.35, 1.35, 1.35)
+
 class Hydra {
   coreEntity!: Entity
   coreHp: number = 0
@@ -30,18 +37,11 @@ class Hydra {
 
     SceneLayout.hydraHeadPositions.forEach((position, index) => {
       const entity = engine.addEntity()
+      GltfContainer.create(entity, { src: HYDRA_HEAD_MODEL })
       Transform.create(entity, {
         position,
-        scale: Vector3.create(2.4, 2.4, 2.4)
-      })
-      MeshRenderer.setSphere(entity)
-      MeshCollider.setSphere(entity)
-      Material.setPbrMaterial(entity, {
-        albedoColor: Color4.fromHexString(index === 1 ? '#b23b5c' : '#8e2f4a'),
-        emissiveColor: { r: 1, g: 0.1, b: 0.15 },
-        emissiveIntensity: 0.6,
-        metallic: 0.6,
-        roughness: 0.4
+        rotation: Quaternion.fromEulerDegrees(-90, 0, 0),
+        scale: HEAD_ALIVE_SCALE
       })
 
       this.heads.push({
@@ -57,18 +57,10 @@ class Hydra {
     })
 
     this.coreEntity = engine.addEntity()
+    GltfContainer.create(this.coreEntity, { src: HYDRA_CORE_MODEL })
     Transform.create(this.coreEntity, {
       position: SceneLayout.corePosition,
-      scale: Vector3.create(3, 3, 3)
-    })
-    MeshRenderer.setSphere(this.coreEntity)
-    MeshCollider.setSphere(this.coreEntity)
-    Material.setPbrMaterial(this.coreEntity, {
-      albedoColor: Color4.fromHexString('#2f3b4c'),
-      emissiveColor: { r: 0.1, g: 0.1, b: 0.1 },
-      emissiveIntensity: 0.2,
-      metallic: 0.8,
-      roughness: 0.25
+      scale: CORE_ALIVE_SCALE
     })
 
     this.applyCoreVisuals()
@@ -155,29 +147,13 @@ class Hydra {
 
   private applyHeadVisuals(head: HeadState): void {
     const t = Transform.getMutable(head.entity)
-    t.scale = head.down
-      ? Vector3.create(0.4, 0.4, 0.4)
-      : Vector3.create(2.4, 2.4, 2.4)
-
-    Material.setPbrMaterial(head.entity, {
-      albedoColor: head.down ? Color4.fromHexString('#333333') : Color4.fromHexString('#b23b5c'),
-      emissiveColor: { r: 1, g: 0.1, b: 0.15 },
-      emissiveIntensity: head.down ? 0 : 0.8,
-      metallic: 0.6,
-      roughness: 0.4
-    })
+    t.scale = head.down ? HEAD_DOWN_SCALE : HEAD_ALIVE_SCALE
   }
 
   private applyCoreVisuals(): void {
     if (!this.coreEntity) return
-    const alive = this.coreHp > 0
-    Material.setPbrMaterial(this.coreEntity, {
-      albedoColor: this.coreVulnerable && alive ? Color4.fromHexString('#ffd34d') : Color4.fromHexString('#2f3b4c'),
-      emissiveColor: { r: 1, g: 0.7, b: 0.2 },
-      emissiveIntensity: this.coreVulnerable && alive ? 2.5 : 0.2,
-      metallic: 0.8,
-      roughness: 0.25
-    })
+    const t = Transform.getMutable(this.coreEntity)
+    t.scale = this.coreVulnerable && this.coreHp > 0 ? CORE_VULNERABLE_SCALE : CORE_ALIVE_SCALE
   }
 }
 

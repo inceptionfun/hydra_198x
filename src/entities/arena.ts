@@ -66,6 +66,10 @@ class Arena {
     createGltf(Vector3.create(8, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
     createGltf(Vector3.create(56, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
 
+    // Low-poly zone pylons flanking the neutral zone.
+    createGltf(Vector3.create(8, 0, 14), 'assets/models/zone_pylon.glb')
+    createGltf(Vector3.create(56, 0, 14), 'assets/models/zone_pylon.glb')
+
     // Zone labels (billboarded).
     createZoneLabel(Vector3.create(32, 13, 24), 'ZONE A // HYDRA ARENA', Color4.fromHexString('#ff4f6b'))
     createZoneLabel(Vector3.create(32, 6, 8), 'NEUTRAL ZONE // FIRING PLATFORM', Color4.fromHexString('#ffd34d'))
@@ -87,6 +91,7 @@ class Arena {
 }
 
 export const arena = new Arena()
+
 
 
 
