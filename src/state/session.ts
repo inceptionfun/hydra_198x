@@ -1,5 +1,5 @@
 ﻿import { getPlayer, onEnterScene, onLeaveScene } from '@dcl/sdk/players'
-import { defaultTuning, getDamageScale, getHydraHpScale } from '../config'
+import { BOT_PLAYER, defaultTuning, getDamageScale, getHydraHpScale } from '../config'
 
 export type GamePhase = 'idle' | 'running' | 'victory' | 'defeat'
 
@@ -22,7 +22,7 @@ class SessionManager {
   private _limboPlayers = new Set<string>()
   private _playerOrder: string[] = []
   allyCount: number = 0
-  botCount: number = 1
+  botCount: number = BOT_PLAYER ? 1 : 0
   swarmDebuffUntil: number = 0
 
   constructor() {
@@ -43,6 +43,10 @@ class SessionManager {
       this._playerOrder = this._playerOrder.filter((id) => id !== userId)
       this._limboPlayers.delete(userId)
     })
+  }
+
+  get isHost(): boolean {
+    return this._playerOrder.length === 0 || this._playerOrder[0] === this.localPlayerId
   }
 
   get playerCount(): number {
@@ -125,6 +129,8 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
+
 
 
 

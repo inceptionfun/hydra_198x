@@ -6,6 +6,7 @@ import { session } from '../state/session'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
 import { spawnLaserBeam } from '../core/vfx'
+import { bossSyncBus, readBossState, writeBossState } from '../net/sync'
 
 export interface HeadState {
   index: number
@@ -40,6 +41,7 @@ class Hydra {
   private bodyEntity!: Entity
   private neckEntity!: Entity
   private shardEntities: Entity[] = []
+  private lastWritten = ''
 
   init(): void {
     const hpScale = session.hydraHpScale
@@ -74,7 +76,6 @@ class Hydra {
       scale: CORE_ALIVE_SCALE
     })
 
-    // Hydra body / torso under the heads.
     this.bodyEntity = engine.addEntity()
     GltfContainer.create(this.bodyEntity, { src: BODY_MODEL })
     Transform.create(this.bodyEntity, {
@@ -82,7 +83,6 @@ class Hydra {
       scale: Vector3.create(1.4, 1.4, 1.4)
     })
 
-    // Neck connecting body to the centre head.
     this.neckEntity = engine.addEntity()
     GltfContainer.create(this.neckEntity, { src: NECK_MODEL })
     Transform.create(this.neckEntity, {
@@ -90,7 +90,6 @@ class Hydra {
       scale: Vector3.create(1.2, 1.2, 1.2)
     })
 
-    // Glowing shards around the core.
     const shardOffsets = [
       Vector3.create(-2.5, 6.5, -1.5),
       Vector3.create(2.5, 6.5, -1.5),
@@ -105,6 +104,20 @@ class Hydra {
       })
       this.shardEntities.push(shard)
     }
+
+    // Late joiner: adopt any already synced boss state.
+    if (!session.isHost) {
+      const synced = readBossState()
+      if (synced) this.applySyncedState(synced)
+    }
+
+    bossSyncBus.on('hydra-hit', (msg: { headIndex?: number; core?: boolean; damage: number }) => {
+      if (!session.isHost) return
+      if (msg.core) this.damageCore(msg.damage)
+      else if (msg.headIndex !== undefined) this.damageHead(msg.headIndex, msg.damage)
+    })
+
+    this.applyCoreVisuals()
   }
 
   getHead(index: number): HeadState | undefined {
@@ -125,6 +138,8 @@ class Hydra {
 
     if (lethal) this.downHead(head)
     else this.applyHeadVisuals(head)
+
+    this.writeState()
   }
 
   damageCore(rawDamage: number): void {
@@ -146,13 +161,14 @@ class Hydra {
     }
 
     this.applyCoreVisuals()
+    this.writeState()
   }
 
   update(dt: number): void {
     const now = Date.now()
     const time = now / 1000
 
-    // Lissajous head bobbing so players must lead the inertial aim.
+    // Local visual motion for every client.
     for (const head of this.heads) {
       const phase = head.index * 1.7
       const x = head.basePosition.x + Math.sin(time * tuning.headBobSpeed + phase) * tuning.headBobAmpX
@@ -162,18 +178,41 @@ class Hydra {
       tr.position = head.position
     }
 
-    this.coreVulnerable = this.heads.length > 0 && this.heads.every((head) => head.down)
+    if (session.isHost) {
+      this.coreVulnerable = this.heads.length > 0 && this.heads.every((head) => head.down)
 
-    if (!this.coreVulnerable) {
-      for (const head of this.heads) {
-        if (head.down && now >= head.downUntil) {
-          this.reviveHead(head)
+      if (!this.coreVulnerable) {
+        for (const head of this.heads) {
+          if (head.down && now >= head.downUntil) {
+            this.reviveHead(head)
+          }
         }
       }
-    }
 
-    this.phaseLabel = this.coreVulnerable ? 'CORE EXPOSED - FIRE!' : 'DESTROY ALL HEADS'
+      this.phaseLabel = this.coreVulnerable ? 'CORE EXPOSED - FIRE!' : 'DESTROY ALL HEADS'
+      this.applyCoreVisuals()
+      this.writeState()
+    } else {
+      const synced = readBossState()
+      if (synced) this.applySyncedState(synced)
+    }
+  }
+
+  reset(): void {
+    const hpScale = session.hydraHpScale
+    this.coreHp = Math.round(tuning.coreHp * hpScale)
+    this.coreMaxHp = this.coreHp
+    this.coreVulnerable = false
+    for (const head of this.heads) {
+      head.hp = Math.round(tuning.headBaseHp * hpScale)
+      head.maxHp = head.hp
+      head.down = false
+      head.downUntil = 0
+      head.downCount = 0
+      this.applyHeadVisuals(head)
+    }
     this.applyCoreVisuals()
+    this.writeState()
   }
 
   private downHead(head: HeadState): void {
@@ -198,22 +237,6 @@ class Hydra {
     t.scale = head.down ? HEAD_DOWN_SCALE : HEAD_ALIVE_SCALE
   }
 
-  reset(): void {
-    const hpScale = session.hydraHpScale
-    this.coreHp = Math.round(tuning.coreHp * hpScale)
-    this.coreMaxHp = this.coreHp
-    this.coreVulnerable = false
-    for (const head of this.heads) {
-      head.hp = Math.round(tuning.headBaseHp * hpScale)
-      head.maxHp = head.hp
-      head.down = false
-      head.downUntil = 0
-      head.downCount = 0
-      this.applyHeadVisuals(head)
-    }
-    this.applyCoreVisuals()
-  }
-
   private applyCoreVisuals(): void {
     if (!this.coreEntity) return
     const t = Transform.getMutable(this.coreEntity)
@@ -224,7 +247,53 @@ class Hydra {
       t.scale = CORE_ALIVE_SCALE
     }
   }
+
+  private writeState(): void {
+    if (!session.isHost) return
+    const fingerprint = `${this.coreHp}|${this.heads.map((h) => `${h.hp}:${h.down ? 1 : 0}:${h.downCount}`).join('|')}`
+    if (fingerprint === this.lastWritten) return
+    this.lastWritten = fingerprint
+
+    writeBossState({
+      coreHp: this.coreHp,
+      head0Hp: this.heads[0]?.hp ?? 0,
+      head0Down: this.heads[0]?.down ?? false,
+      head0DownCount: this.heads[0]?.downCount ?? 0,
+      head1Hp: this.heads[1]?.hp ?? 0,
+      head1Down: this.heads[1]?.down ?? false,
+      head1DownCount: this.heads[1]?.downCount ?? 0,
+      head2Hp: this.heads[2]?.hp ?? 0,
+      head2Down: this.heads[2]?.down ?? false,
+      head2DownCount: this.heads[2]?.downCount ?? 0,
+      sessionStartedAt: session.sessionStartedAt,
+      sessionState: session.phase === 'victory' ? 2 : session.phase === 'defeat' ? 1 : 0
+    })
+  }
+
+  private applySyncedState(s: any): void {
+    if (session.isHost) return
+    this.coreHp = s.coreHp
+    this.coreMaxHp = Math.max(this.coreMaxHp, s.coreHp)
+    this.coreVulnerable = this.heads.length > 0 && this.heads.every((h) => h.down) && s.coreHp > 0
+
+    const headStates = [
+      { hp: s.head0Hp, down: s.head0Down, downCount: s.head0DownCount },
+      { hp: s.head1Hp, down: s.head1Down, downCount: s.head1DownCount },
+      { hp: s.head2Hp, down: s.head2Down, downCount: s.head2DownCount }
+    ]
+    for (let i = 0; i < this.heads.length; i++) {
+      const h = this.heads[i]
+      const hs = headStates[i]
+      if (!hs) continue
+      h.hp = hs.hp
+      h.down = hs.down
+      h.downCount = hs.downCount
+      this.applyHeadVisuals(h)
+    }
+
+    this.phaseLabel = this.coreVulnerable ? 'CORE EXPOSED - FIRE!' : 'DESTROY ALL HEADS'
+    this.applyCoreVisuals()
+  }
 }
 
 export const hydra = new Hydra()
-

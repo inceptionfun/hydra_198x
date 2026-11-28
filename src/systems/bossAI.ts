@@ -36,7 +36,7 @@ class BossAI {
   }
 
   update(dt: number): void {
-    if (session.phase !== 'running') return
+    if (session.phase !== 'running' || !session.isHost) return
 
     const now = Date.now()
 
@@ -199,3 +199,4 @@ class BossAI {
 }
 
 export const bossAI = new BossAI()
+

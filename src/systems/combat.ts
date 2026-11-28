@@ -4,6 +4,7 @@ import { NPC_ALLY, SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
 import { spawnLaserBeam } from '../core/vfx'
+import { bossSyncBus } from '../net/sync'
 import { hydra } from '../entities/hydra'
 import { npcAlly } from '../entities/npcAlly'
 import { periscope } from './periscope'
@@ -83,13 +84,15 @@ class CombatSystem {
 
     if (hit.core) {
       session.recordShot(true, false)
-      hydra.damageCore(damage)
+      if (session.isHost) hydra.damageCore(damage)
+      else bossSyncBus.emit('hydra-hit', { core: true, damage })
       return
     }
 
     if (hit.headIndex !== undefined) {
       session.recordShot(true, true)
-      hydra.damageHead(hit.headIndex, damage)
+      if (session.isHost) hydra.damageHead(hit.headIndex, damage)
+      else bossSyncBus.emit('hydra-hit', { headIndex: hit.headIndex, damage })
     }
   }
 
@@ -137,6 +140,7 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+
 
 
 

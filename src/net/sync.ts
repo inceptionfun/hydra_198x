@@ -1,8 +1,7 @@
-﻿import { engine, Schemas } from '@dcl/sdk/ecs'
+﻿import { engine, Entity, Schemas } from '@dcl/sdk/ecs'
 import { syncEntity } from '@dcl/sdk/network'
 import { MessageBus } from '@dcl/sdk/message-bus'
 import { tuning } from '../config'
-import { hydra } from '../entities/hydra'
 
 export const BossSyncState = engine.defineComponent('hydra-198x::boss-sync', {
   coreHp: Schemas.Int,
@@ -25,9 +24,11 @@ enum SyncIds {
   BOSS_STATE = 11
 }
 
+let bossEntity: Entity | null = null
+
 export function initSync(): void {
-  const bossEntity = engine.addEntity()
-  BossSyncState.create(bossEntity, {
+  const entity = engine.addEntity()
+  BossSyncState.create(entity, {
     coreHp: tuning.coreHp,
     head0Hp: tuning.headBaseHp,
     head0Down: false,
@@ -42,13 +43,30 @@ export function initSync(): void {
     sessionState: 0
   })
 
-  syncEntity(bossEntity, [BossSyncState.componentId], SyncIds.BOSS_STATE)
-
-  bossSyncBus.on('hydra-hit', (msg: { headIndex?: number; core?: boolean; damage: number }) => {
-    if (msg.core) {
-      hydra.damageCore(msg.damage)
-    } else if (msg.headIndex !== undefined) {
-      hydra.damageHead(msg.headIndex, msg.damage)
-    }
-  })
+  syncEntity(entity, [BossSyncState.componentId], SyncIds.BOSS_STATE)
+  bossEntity = entity
 }
+
+export function readBossState() {
+  if (bossEntity === null || !BossSyncState.has(bossEntity)) return null
+  return BossSyncState.get(bossEntity)
+}
+
+export function writeBossState(state: {
+  coreHp: number
+  head0Hp: number
+  head0Down: boolean
+  head0DownCount: number
+  head1Hp: number
+  head1Down: boolean
+  head1DownCount: number
+  head2Hp: number
+  head2Down: boolean
+  head2DownCount: number
+  sessionStartedAt: number
+  sessionState: number
+}): void {
+  if (bossEntity === null) return
+  BossSyncState.createOrReplace(bossEntity, state)
+}
+

@@ -61,7 +61,7 @@ class BotPlayer {
   }
 
   update(dt: number): void {
-    if (!BOT_PLAYER || session.phase !== 'running') return
+    if (!BOT_PLAYER || session.phase !== 'running' || !session.isHost) return
     if (Date.now() < this.nextFireAt) return
     this.nextFireAt = Date.now() + tuning.botFireCooldownSeconds * 1000
 
@@ -97,3 +97,4 @@ class BotPlayer {
 }
 
 export const botPlayer = new BotPlayer()
+
