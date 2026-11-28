@@ -29,6 +29,13 @@
       "skillPath": "camera-control/SKILL.md",
       "computedHash": "fbfcdd31bef5e888e6588bd3ae10397f8b68e7cfa5bee509a639e6a41c0c7054"
     },
+    "creator-hub-mcp": {
+      "source": "decentraland/sdk-skills",
+      "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",
+      "sourceType": "github",
+      "skillPath": "creator-hub-mcp/SKILL.md",
+      "computedHash": "fa2177445bf4c5c27551e37e7567e40594d4bc7c93803930cd7b6ebda5ba0e5a"
+    },
     "multiplayer-sync": {
       "source": "decentraland/sdk-skills",
       "commit": "488c0d0e407bac507c1ca07e726d25ca1385793c",

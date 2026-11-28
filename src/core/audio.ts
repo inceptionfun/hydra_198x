@@ -69,7 +69,7 @@ const JITTER = 0.06
 
 class AudioBus {
   /** Set to true when the 8 real audio files exist in assets/audio/. */
-  ready = false
+  ready = true
 
   /** Recently fired cues, shown in the debug panel and logged. */
   recentCues: string[] = []
@@ -127,4 +127,5 @@ class AudioBus {
 }
 
 export const audio = new AudioBus()
+
 
