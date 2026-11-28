@@ -7,6 +7,7 @@ import { npcAlly } from './entities/npcAlly'
 import { bossAI } from './systems/bossAI'
 import { botPlayer } from './systems/botPlayer'
 import { combat } from './systems/combat'
+import { initDevCamera } from './systems/devCamera'
 import { gameLoop } from './systems/gameLoop'
 import { limbo } from './systems/limbo'
 import { periscope } from './systems/periscope'
@@ -28,6 +29,7 @@ export function main(): void {
 
   initSync()
   setupUi()
+  initDevCamera()
   gameLoop.start()
 
   engine.addSystem((dt: number) => {
@@ -51,3 +53,4 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
+
