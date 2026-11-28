@@ -1,5 +1,5 @@
 ﻿import { engine, InputAction, inputSystem, PointerEventType } from '@dcl/sdk/ecs'
-import { NPC_ALLY } from './config'
+import { DEBUG_UI, NPC_ALLY } from './config'
 import { arena } from './entities/arena'
 import { battlestations } from './entities/battlestation'
 import { hydra } from './entities/hydra'
@@ -47,11 +47,13 @@ export function main(): void {
 }
 
 function handleDebugToggle(): void {
+  if (!DEBUG_UI) return
   const now = Date.now()
   if (inputSystem.getInputCommand(InputAction.IA_ACTION_4, PointerEventType.PET_DOWN) && now >= debugToggleAt) {
     debugToggleAt = now + 300
     toggleDebugPanel()
   }
 }
+
 
 

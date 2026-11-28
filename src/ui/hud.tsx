@@ -1,6 +1,6 @@
 ﻿import ReactEcs, { Label, ReactEcsRenderer, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
-import { defaultTuning, resetTuning, tuning } from '../config'
+import { DEBUG_UI, defaultTuning, resetTuning, tuning } from '../config'
 import { hydra } from '../entities/hydra'
 import { battlestations } from '../entities/battlestation'
 import { session } from '../state/session'
@@ -42,7 +42,7 @@ function uiComponent() {
     session.phase === 'victory' ? endOverlay('MISSION ACCOMPLISHED', 'Core destroyed. Hydra down.', timerText, true) : null,
     session.phase === 'defeat' ? endOverlay('MISSION FAILED', 'Time expired. The Hydra survives.', timerText, false) : null,
     session.localPlayerInLimbo ? limboOverlay(session.limboSecondsLeft) : null,
-    hudState.debugOpen ? debugPanel() : null,
+    DEBUG_UI && hudState.debugOpen ? debugPanel() : null,
     periscope.isPeriscope ? periscopeAimLabel() : null,
     periscope.isPeriscope ? <RadarPanel /> : null
   ]
@@ -227,6 +227,7 @@ function debugRow(label: string, value: number, onDec: () => void, onInc: () => 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
+
 
 
 

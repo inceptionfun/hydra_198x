@@ -21,9 +21,11 @@ export const SceneLayout = {
   turretNames: ['ALPHA', 'BRAVO', 'CHARLIE']
 }
 
+export const PRODUCTION = true
+export const DEBUG_UI = !PRODUCTION
 export const NPC_ALLY = false
 export const INFINITE_TIMER = false
-export const BOT_PLAYER = true
+export const BOT_PLAYER = false
 
 export interface TuningConfig {
   sessionDurationSeconds: number
