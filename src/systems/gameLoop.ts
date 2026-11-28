@@ -53,9 +53,7 @@ class GameLoop {
       if (station) battlestations.toggleShield(station)
     }
 
-    if (periscope.togglePressed()) {
-      periscope.toggle()
-    }
+    // Periscope is always on; turret switching is handled by TurretSwitcher.
   }
 
   restart(): void {
@@ -86,6 +84,7 @@ class GameLoop {
 }
 
 export const gameLoop = new GameLoop()
+
 
 
 

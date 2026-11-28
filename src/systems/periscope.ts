@@ -22,7 +22,6 @@ class PeriscopeController {
   aimDirection: Vector3 = Vector3.Forward()
   reticleEntity!: Entity
   cameraAreaEntity!: Entity
-  private nextToggleAt: number = 0
 
   init(): void {
     this.cameraAreaEntity = engine.addEntity()
@@ -47,32 +46,28 @@ class PeriscopeController {
     })
   }
 
-  toggle(): void {
-    const now = Date.now()
-    if (now < this.nextToggleAt) return
-    this.nextToggleAt = now + 300
-
-    this.isPeriscope = !this.isPeriscope
-
-    if (this.isPeriscope) {
-      const station = SceneLayout.turretPositions[battlestations.localStationIndex]
-      CameraModeArea.createOrReplace(this.cameraAreaEntity, {
-        area: Vector3.create(3, 3, 3),
-        mode: CameraType.CT_FIRST_PERSON
-      })
-      Transform.createOrReplace(this.cameraAreaEntity, {
-        position: station,
-        scale: Vector3.create(3, 3, 3)
-      })
-      audio.playCue('turret_hum', station)
-    } else {
-      CameraModeArea.deleteFrom(this.cameraAreaEntity)
-    }
+  enable(): void {
+    this.isPeriscope = true
+    const station = SceneLayout.turretPositions[battlestations.localStationIndex]
+    CameraModeArea.createOrReplace(this.cameraAreaEntity, {
+      area: Vector3.create(3, 3, 3),
+      mode: CameraType.CT_FIRST_PERSON
+    })
+    Transform.createOrReplace(this.cameraAreaEntity, {
+      position: station,
+      scale: Vector3.create(3, 3, 3)
+    })
+    audio.playCue('turret_hum', station)
   }
 
   update(dt: number): void {
     if (!Transform.has(engine.CameraEntity)) return
     const camera = Transform.get(engine.CameraEntity)
+
+    // Keep the first-person camera area glued to the currently assigned turret.
+    const station = SceneLayout.turretPositions[battlestations.localStationIndex]
+    const areaTransform = Transform.getMutable(this.cameraAreaEntity)
+    areaTransform.position = station
 
     if (this.isPeriscope) {
       const targetDir = Vector3.rotate(Vector3.Forward(), camera.rotation)
@@ -103,11 +98,8 @@ class PeriscopeController {
   }
 
   togglePressed(): boolean {
-    return inputSystem.getInputCommand(InputAction.IA_ACTION_3, PointerEventType.PET_DOWN) !== null
+    return false
   }
 }
 
 export const periscope = new PeriscopeController()
-
-
-

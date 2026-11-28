@@ -25,6 +25,7 @@ export const PRODUCTION = true
 export const DEBUG_UI = !PRODUCTION
 export const NPC_ALLY = false
 export const INFINITE_TIMER = false
+export const TURRET_SWITCH_INTERVAL_SECONDS = 8
 export const BOT_PLAYER = false
 
 export interface TuningConfig {
@@ -122,6 +123,7 @@ export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+
 
 
 

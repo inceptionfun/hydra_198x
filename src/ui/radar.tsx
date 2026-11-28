@@ -14,13 +14,13 @@ export function RadarPanel() {
         flexDirection: 'row',
         positionType: 'absolute',
         position: { right: '2%', top: '8%' },
-        width: 620,
-        height: 360,
+        width: 380,
+        height: 210,
         padding: 12
       }}
       uiBackground={{ color: DARK_BG }}
     >
-      <UiEntity uiTransform={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 340, height: 340 }}>
+      <UiEntity uiTransform={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 190, height: 190 }}>
         <UiEntity
           uiTransform={{
             width: 320,
@@ -34,7 +34,7 @@ export function RadarPanel() {
           }}
           uiBackground={{ color: Color4.create(0.02, 0.06, 0.04, 0.5) }}
         >
-          {[80, 160, 240, 320].map((size) => (
+          {[42, 84, 126, 170].map((size) => (
             <UiEntity
               uiTransform={{
                 positionType: 'absolute',
@@ -46,8 +46,8 @@ export function RadarPanel() {
               }}
             />
           ))}
-          <UiEntity uiTransform={{ positionType: 'absolute', width: 320, height: 1 }} uiBackground={{ color: DIM_GREEN }} />
-          <UiEntity uiTransform={{ positionType: 'absolute', width: 1, height: 320 }} uiBackground={{ color: DIM_GREEN }} />
+          <UiEntity uiTransform={{ positionType: 'absolute', width: 170, height: 1 }} uiBackground={{ color: DIM_GREEN }} />
+          <UiEntity uiTransform={{ positionType: 'absolute', width: 1, height: 170 }} uiBackground={{ color: DIM_GREEN }} />
 
           <Blip top="28%" left="65%" label="H1" />
           <Blip top="60%" left="68%" label="H2" />
@@ -57,9 +57,9 @@ export function RadarPanel() {
         </UiEntity>
       </UiEntity>
 
-      <UiEntity uiTransform={{ display: 'flex', flexDirection: 'column', width: 250, padding: 8 }}>
-        <Label value="SURVEILLANCE SECTOR 04" fontSize={16} color={GREEN} />
-        <Label value="HYDRA-198X CO-OP RAID" fontSize={10} color={DIM_GREEN} />
+      <UiEntity uiTransform={{ display: 'flex', flexDirection: 'column', width: 160, padding: 4 }}>
+        <Label value="SURVEILLANCE SECTOR 04" fontSize={9} color={GREEN} />
+        <Label value="HYDRA-198X CO-OP RAID" fontSize={6} color={DIM_GREEN} />
         <UiEntity uiTransform={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', margin: { top: 10 } }}>
           <Stat label="RANGE" value="80M" />
           <Stat label="SCAN" value="" />
@@ -74,17 +74,17 @@ export function RadarPanel() {
         <TrackRow id="CORE" brg="302" rng="22.0" hdg="020" spd="345" active={false} />
 
         <UiEntity uiTransform={{ display: 'flex', flexDirection: 'row', alignItems: 'center', margin: { top: 12 } }}>
-          <Label value="SIGNAL" fontSize={10} color={DIM_GREEN} />
+          <Label value="SIGNAL" fontSize={6} color={DIM_GREEN} />
           {Array.from({ length: 14 }).map((_, i) => (
-            <UiEntity key={i} uiTransform={{ width: 6, height: 14, margin: { left: 2 } }} uiBackground={{ color: GLOW_GREEN }} />
+            <UiEntity key={i} uiTransform={{ width: 4, height: 9, margin: { left: 1 } }} uiBackground={{ color: GLOW_GREEN }} />
           ))}
         </UiEntity>
 
         <UiEntity
-          uiTransform={{ width: 120, height: 32, margin: { top: 12 }, alignItems: 'center', justifyContent: 'center' }}
+          uiTransform={{ width: 80, height: 20, margin: { top: 8 }, alignItems: 'center', justifyContent: 'center' }}
           uiBackground={{ color: GREEN }}
         >
-          <Label value="TRACK LOCK" fontSize={10} color={Color4.Black()} />
+          <Label value="TRACK LOCK" fontSize={6} color={Color4.Black()} />
         </UiEntity>
       </UiEntity>
     </UiEntity>
@@ -101,9 +101,9 @@ function Blip({ top, left, label }: { top: any; left: any; label: string }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <UiEntity uiTransform={{ display: 'flex', flexDirection: 'column', width: 110, margin: { top: 4 } }}>
-      <Label value={label} fontSize={8} color={DIM_GREEN} />
-      <Label value={value} fontSize={16} color={GREEN} />
+    <UiEntity uiTransform={{ display: 'flex', flexDirection: 'column', width: 70, margin: { top: 2 } }}>
+      <Label value={label} fontSize={5} color={DIM_GREEN} />
+      <Label value={value} fontSize={9} color={GREEN} />
     </UiEntity>
   )
 }
@@ -111,14 +111,15 @@ function Stat({ label, value }: { label: string; value: string }) {
 function TrackRow({ id, brg, rng, hdg, spd, active }: { id: string; brg: string; rng: string; hdg: string; spd: string; active: boolean }) {
   return (
     <UiEntity uiTransform={{ display: 'flex', flexDirection: 'row', width: '100%', margin: { top: 2 } }}>
-      <Label value={id} fontSize={10} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 45 }} />
-      <Label value={brg} fontSize={10} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 35 }} />
-      <Label value={rng} fontSize={10} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 45 }} />
-      <Label value={hdg} fontSize={10} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 35 }} />
-      <Label value={spd} fontSize={10} color={active ? Color4.Black() : GREEN} />
+      <Label value={id} fontSize={6} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 30 }} />
+      <Label value={brg} fontSize={6} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 25 }} />
+      <Label value={rng} fontSize={6} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 30 }} />
+      <Label value={hdg} fontSize={6} color={active ? Color4.Black() : GREEN} uiTransform={{ width: 25 }} />
+      <Label value={spd} fontSize={6} color={active ? Color4.Black() : GREEN} />
     </UiEntity>
   )
 }
+
 
 
 

@@ -10,6 +10,7 @@ import { combat } from './systems/combat'
 import { gameLoop } from './systems/gameLoop'
 import { limbo } from './systems/limbo'
 import { periscope } from './systems/periscope'
+import { turretSwitcher } from './systems/turretSwitcher'
 import { initSync } from './net/sync'
 import { setupUi, toggleDebugPanel } from './ui/hud'
 
@@ -21,6 +22,7 @@ export function main(): void {
   if (NPC_ALLY) npcAlly.init()
   battlestations.init()
   periscope.init()
+  turretSwitcher.init()
   bossAI.init()
   botPlayer.init()
   limbo.update(0)
@@ -28,14 +30,15 @@ export function main(): void {
 
   initSync()
   setupUi()
-  // First-person periscope view by default for battle watching.
-  periscope.toggle()
+  // Always-on first-person turret aiming.
+  periscope.enable()
   gameLoop.start()
 
   engine.addSystem((dt: number) => {
     handleDebugToggle()
     gameLoop.update(dt)
     periscope.update(dt)
+    turretSwitcher.update(dt)
     combat.update(dt)
     bossAI.update(dt)
     botPlayer.update(dt)
@@ -54,6 +57,7 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
+
 
 
 

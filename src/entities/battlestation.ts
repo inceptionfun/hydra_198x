@@ -67,7 +67,6 @@ class Battlestations {
   }
 
   update(dt: number): void {
-    this.localStationIndex = session.getPlayerStationIndex(session.localPlayerId)
     const now = Date.now()
     for (const station of this.stations) {
       if (station.shieldActive && now >= station.shieldUntil) {
@@ -125,6 +124,7 @@ class Battlestations {
 }
 
 export const battlestations = new Battlestations()
+
 
 
 
