@@ -1,5 +1,6 @@
 ﻿import ReactEcs, { Label, UiEntity } from '@dcl/sdk/react-ecs'
 import { Color4 } from '@dcl/sdk/math'
+import { SceneLayout } from '../config'
 import { session } from '../state/session'
 import { hydra } from '../entities/hydra'
 import { battlestations } from '../entities/battlestation'
@@ -97,5 +98,6 @@ export function BioHud({ timerText, corePercent }: { timerText: string; corePerc
     </UiEntity>
   )
 }
+
 
 

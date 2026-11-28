@@ -35,6 +35,7 @@ export interface TuningConfig {
   damageScalingPerPlayer: number
   periscopeAimLag: number
   shotCooldownSeconds: number
+  turretMatchBonus: number
   shieldDurationSeconds: number
   shieldCooldownSeconds: number
   headBaseHp: number
@@ -75,6 +76,7 @@ export const defaultTuning: TuningConfig = {
   damageScalingPerPlayer: 0.5,
   periscopeAimLag: 4.5,
   shotCooldownSeconds: 0.4,
+  turretMatchBonus: 1.5,
   shieldDurationSeconds: 2.2,
   shieldCooldownSeconds: 6,
   headBaseHp: 300,
@@ -123,6 +125,7 @@ export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+
 
 
 

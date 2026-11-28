@@ -5,6 +5,7 @@ import { audio } from '../core/audio'
 import { events } from '../core/events'
 import { spawnLaserBeam } from '../core/vfx'
 import { bossSyncBus } from '../net/sync'
+import { battlestations } from '../entities/battlestation'
 import { hydra } from '../entities/hydra'
 import { npcAlly } from '../entities/npcAlly'
 import { periscope } from './periscope'
@@ -62,7 +63,7 @@ class CombatSystem {
     events.shotFired.emit({ origin, direction })
     audio.playCue('shot', origin)
 
-    const damage = tuning.baseShotDamage * session.damageScale
+    let damage = tuning.baseShotDamage * session.damageScale
     const hit = this.raycastHydra(origin, direction)
 
     let target: Vector3
@@ -91,6 +92,9 @@ class CombatSystem {
 
     if (hit.headIndex !== undefined) {
       session.recordShot(true, true)
+      if (battlestations.localStationIndex === hit.headIndex) {
+        damage *= tuning.turretMatchBonus
+      }
       if (session.isHost) hydra.damageHead(hit.headIndex, damage)
       else bossSyncBus.emit('hydra-hit', { headIndex: hit.headIndex, damage })
     }
@@ -140,6 +144,7 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+
 
 
 
