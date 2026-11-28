@@ -1,4 +1,4 @@
-﻿import { engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+﻿import { Billboard, BillboardMode, engine, Entity, Font, GltfContainer, Material, MeshCollider, MeshRenderer, TextShape, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout } from '../config'
 
@@ -26,6 +26,14 @@ function createGltf(position: Vector3, src: string, scale: Vector3 = Vector3.One
   const entity = engine.addEntity()
   GltfContainer.create(entity, { src })
   Transform.create(entity, { position, scale })
+  return entity
+}
+
+function createZoneLabel(position: Vector3, text: string, color: Color4): Entity {
+  const entity = engine.addEntity()
+  Transform.create(entity, { position })
+  TextShape.create(entity, { text, fontSize: 4, textColor: color })
+  Billboard.create(entity, { billboardMode: BillboardMode.BM_ALL })
   return entity
 }
 
@@ -58,6 +66,11 @@ class Arena {
     createGltf(Vector3.create(8, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
     createGltf(Vector3.create(56, 0, 16), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
 
+    // Zone labels (billboarded).
+    createZoneLabel(Vector3.create(32, 13, 24), 'ZONE A // HYDRA ARENA', Color4.fromHexString('#ff4f6b'))
+    createZoneLabel(Vector3.create(32, 6, 8), 'NEUTRAL ZONE // FIRING PLATFORM', Color4.fromHexString('#ffd34d'))
+    createZoneLabel(Vector3.create(60, 10, 4), 'ZONE B // PENALTY LIMBO', Color4.fromHexString('#6a4c93'))
+
     // Penalty / limbo spectator platform (hidden from the battlestation deck).
     createBox(
       Vector3.create(SceneLayout.limboPosition.x - 4, SceneLayout.limboPosition.y - 1, SceneLayout.limboPosition.z + 2),
@@ -74,4 +87,6 @@ class Arena {
 }
 
 export const arena = new Arena()
+
+
 
