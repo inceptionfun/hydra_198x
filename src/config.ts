@@ -46,16 +46,16 @@ export interface TuningConfig {
 export const defaultTuning: TuningConfig = {
   sessionDurationSeconds: 300,
   timerSpeed: 1,
-  baseShotDamage: 18,
-  damageScalingPerPlayer: 0.45,
+  baseShotDamage: 100,
+  damageScalingPerPlayer: 0.65,
   periscopeAimLag: 4.5,
-  shotCooldownSeconds: 0.35,
+  shotCooldownSeconds: 0.45,
   shieldDurationSeconds: 2.2,
   shieldCooldownSeconds: 6,
-  headBaseHp: 120,
+  headBaseHp: 1000,
   headHpScalePerDown: 1.25,
   headRegenSeconds: 20,
-  coreHp: 450,
+  coreHp: 2500,
   bossAttackIntervalSeconds: 7,
   dragonBreathChance: 0.35,
   dragonBreathTelegraphSeconds: 2.4,
@@ -75,5 +75,6 @@ export function getDamageScale(playerCount: number): number {
   const n = Math.max(1, playerCount)
   return 1 / (1 + (n - 1) * tuning.damageScalingPerPlayer)
 }
+
 
 
