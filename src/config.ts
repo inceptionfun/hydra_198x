@@ -50,6 +50,19 @@ export interface TuningConfig {
   botFireCooldownSeconds: number
   botMissChance: number
   botDamageScale: number
+  laserSweepIntervalSeconds: number
+  laserSweepDamage: number
+  laserSweepTelegraphSeconds: number
+  empBreathIntervalSeconds: number
+  empBreathDamage: number
+  empBreathTelegraphSeconds: number
+  swarmIntervalSeconds: number
+  swarmDamage: number
+  swarmTelegraphSeconds: number
+  swarmDebuffSeconds: number
+  headBobAmpX: number
+  headBobAmpY: number
+  headBobSpeed: number
 }
 
 export const defaultTuning: TuningConfig = {
@@ -76,7 +89,20 @@ export const defaultTuning: TuningConfig = {
   npcShotCooldownSeconds: 1.1,
   botFireCooldownSeconds: 0.65,
   botMissChance: 0.3,
-  botDamageScale: 0.8
+  botDamageScale: 0.8,
+  laserSweepIntervalSeconds: 10,
+  laserSweepDamage: 18,
+  laserSweepTelegraphSeconds: 1.2,
+  empBreathIntervalSeconds: 9,
+  empBreathDamage: 22,
+  empBreathTelegraphSeconds: 1.5,
+  swarmIntervalSeconds: 14,
+  swarmDamage: 12,
+  swarmTelegraphSeconds: 1.2,
+  swarmDebuffSeconds: 5,
+  headBobAmpX: 1.2,
+  headBobAmpY: 0.8,
+  headBobSpeed: 0.7
 }
 
 export const tuning: TuningConfig = { ...defaultTuning }

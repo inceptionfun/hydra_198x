@@ -14,6 +14,7 @@
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
+import { session } from '../state/session'
 
 class PeriscopeController {
   isPeriscope: boolean = false
@@ -74,7 +75,8 @@ class PeriscopeController {
 
     if (this.isPeriscope) {
       const targetDir = Vector3.rotate(Vector3.Forward(), camera.rotation)
-      const t = 1 - Math.exp(-dt * tuning.periscopeAimLag)
+      const aimLag = session.swarmDebuffActive ? tuning.periscopeAimLag * 2 : tuning.periscopeAimLag
+      const t = 1 - Math.exp(-dt * aimLag)
       this.aimDirection = Vector3.normalize(Vector3.lerp(this.aimDirection, targetDir, t))
     } else {
       this.aimDirection = Vector3.normalize(
@@ -105,4 +107,5 @@ class PeriscopeController {
 }
 
 export const periscope = new PeriscopeController()
+
 

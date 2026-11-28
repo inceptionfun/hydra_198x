@@ -11,6 +11,7 @@ export interface HeadState {
   index: number
   entity: Entity
   position: Vector3
+  basePosition: Vector3
   hp: number
   maxHp: number
   down: boolean
@@ -57,6 +58,7 @@ class Hydra {
         index,
         entity,
         position,
+        basePosition: position,
         hp: Math.round(tuning.headBaseHp * hpScale),
         maxHp: Math.round(tuning.headBaseHp * hpScale),
         down: false,
@@ -148,6 +150,18 @@ class Hydra {
 
   update(dt: number): void {
     const now = Date.now()
+    const time = now / 1000
+
+    // Lissajous head bobbing so players must lead the inertial aim.
+    for (const head of this.heads) {
+      const phase = head.index * 1.7
+      const x = head.basePosition.x + Math.sin(time * tuning.headBobSpeed + phase) * tuning.headBobAmpX
+      const y = head.basePosition.y + Math.sin(time * tuning.headBobSpeed * 0.8 + phase * 1.3) * tuning.headBobAmpY
+      head.position = Vector3.create(x, y, head.basePosition.z)
+      const tr = Transform.getMutable(head.entity)
+      tr.position = head.position
+    }
+
     this.coreVulnerable = this.heads.length > 0 && this.heads.every((head) => head.down)
 
     if (!this.coreVulnerable) {
@@ -213,3 +227,4 @@ class Hydra {
 }
 
 export const hydra = new Hydra()
+

@@ -21,6 +21,7 @@ class SessionManager {
   private _players = new Set<string>()
   allyCount: number = 0
   botCount: number = 1
+  swarmDebuffUntil: number = 0
 
   constructor() {
     const local = getPlayer()
@@ -68,6 +69,18 @@ class SessionManager {
     this.warningUntil = Date.now() + durationSeconds * 1000
   }
 
+  get swarmDebuffActive(): boolean {
+    return Date.now() < this.swarmDebuffUntil
+  }
+
+  applySwarmDebuff(durationSeconds: number): void {
+    this.swarmDebuffUntil = Date.now() + durationSeconds * 1000
+  }
+
+  clearSwarmDebuff(): void {
+    this.swarmDebuffUntil = 0
+  }
+
   clearWarningIfExpired(): void {
     if (this.hudWarning && Date.now() >= this.warningUntil) {
       this.hudWarning = ''
@@ -92,6 +105,7 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
 
 
 
