@@ -6,6 +6,7 @@ import { battlestations } from '../entities/battlestation'
 import { session } from '../state/session'
 import { periscope } from '../systems/periscope'
 import { gameLoop } from '../systems/gameLoop'
+import { RadarPanel } from './radar'
 
 export const hudState = {
   debugOpen: false
@@ -42,7 +43,8 @@ function uiComponent() {
     session.phase === 'defeat' ? endOverlay('MISSION FAILED', 'Time expired. The Hydra survives.', timerText, false) : null,
     session.localPlayerInLimbo ? limboOverlay(session.limboSecondsLeft) : null,
     hudState.debugOpen ? debugPanel() : null,
-    periscope.isPeriscope ? periscopeAimLabel() : null
+    periscope.isPeriscope ? periscopeAimLabel() : null,
+    periscope.isPeriscope ? <RadarPanel /> : null
   ]
 }
 
@@ -225,6 +227,7 @@ function debugRow(label: string, value: number, onDec: () => void, onInc: () => 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
+
 
 
 
