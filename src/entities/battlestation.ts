@@ -1,4 +1,4 @@
-﻿import { engine, Entity, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+﻿import { engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
@@ -20,34 +20,12 @@ class Battlestations {
 
   init(): void {
     SceneLayout.turretPositions.forEach((position, index) => {
-      // Primitive turret: base block + forward barrel.
+      // Modular low-poly turret GLB.
       const entity = engine.addEntity()
+      GltfContainer.create(entity, { src: 'assets/models/turret_lowpoly.glb' })
       Transform.create(entity, {
-        position: Vector3.create(position.x, position.y - 0.55, position.z),
-        scale: Vector3.create(1.8, 1.1, 1.6)
-      })
-      MeshRenderer.setBox(entity)
-      MeshCollider.setBox(entity)
-      Material.setPbrMaterial(entity, {
-        albedoColor: Color4.fromHexString('#5a6b7d'),
-        emissiveColor: { r: 0.1, g: 0.6, b: 0.9 },
-        emissiveIntensity: 0.4,
-        metallic: 0.7,
-        roughness: 0.35
-      })
-
-      const barrel = engine.addEntity()
-      Transform.create(barrel, {
-        position: Vector3.create(position.x, position.y + 0.7, position.z + 1.1),
-        scale: Vector3.create(0.35, 0.35, 2.0)
-      })
-      MeshRenderer.setBox(barrel)
-      Material.setPbrMaterial(barrel, {
-        albedoColor: Color4.fromHexString('#2f3b4c'),
-        emissiveColor: { r: 0.1, g: 0.6, b: 0.9 },
-        emissiveIntensity: 0.3,
-        metallic: 0.8,
-        roughness: 0.3
+        position: Vector3.create(position.x, 1.0, position.z),
+        scale: Vector3.One()
       })
 
       // Shield bubble.
@@ -144,3 +122,4 @@ class Battlestations {
 }
 
 export const battlestations = new Battlestations()
+
