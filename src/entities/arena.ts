@@ -63,13 +63,6 @@ class Arena {
       SceneLayout.bossPlatformSize
     )
 
-    // Side battlestation structures: BMG_ARENA gamedev5 booths as set dressing.
-    createGltf(Vector3.create(16, 0, 40), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
-    createGltf(Vector3.create(64, 0, 40), 'assets/models/gamedev5.glb', Vector3.create(0.9, 0.9, 0.9))
-
-    // Low-poly zone pylons flanking the neutral zone.
-    createGltf(Vector3.create(16, 0, 38), 'assets/models/zone_pylon.glb')
-    createGltf(Vector3.create(64, 0, 38), 'assets/models/zone_pylon.glb')
 
     // Zone labels (billboarded).
     createZoneLabel(Vector3.create(40, 13, 48), 'ZONE A // HYDRA ARENA', Color4.fromHexString('#ff4f6b'))
@@ -92,6 +85,7 @@ class Arena {
 }
 
 export const arena = new Arena()
+
 
 
 
