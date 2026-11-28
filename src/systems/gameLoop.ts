@@ -1,4 +1,4 @@
-﻿import { engine } from '@dcl/sdk/ecs'
+﻿// no engine import needed
 import { tuning } from '../config'
 import { audio } from '../core/audio'
 import { events } from '../core/events'
@@ -66,3 +66,4 @@ class GameLoop {
 }
 
 export const gameLoop = new GameLoop()
+

@@ -1,4 +1,4 @@
-﻿import { Billboard, BillboardMode, engine, Entity, Font, GltfContainer, Material, MeshCollider, MeshRenderer, TextShape, Transform } from '@dcl/sdk/ecs'
+﻿import { Billboard, BillboardMode, engine, Entity, GltfContainer, Material, MeshCollider, MeshRenderer, TextShape, Transform } from '@dcl/sdk/ecs'
 import { Color4, Vector3 } from '@dcl/sdk/math'
 import { SceneLayout } from '../config'
 
@@ -91,6 +91,7 @@ class Arena {
 }
 
 export const arena = new Arena()
+
 
 
 

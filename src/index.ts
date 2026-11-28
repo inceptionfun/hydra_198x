@@ -2,7 +2,7 @@
 import { arena } from './entities/arena'
 import { battlestations } from './entities/battlestation'
 import { hydra } from './entities/hydra'
-import { audio } from './core/audio'
+
 import { bossAI } from './systems/bossAI'
 import { combat } from './systems/combat'
 import { gameLoop } from './systems/gameLoop'
@@ -10,7 +10,7 @@ import { limbo } from './systems/limbo'
 import { periscope } from './systems/periscope'
 import { initSync } from './net/sync'
 import { setupUi, toggleDebugPanel } from './ui/hud'
-import { session } from './state/session'
+
 import { InputAction, inputSystem, PointerEventType } from '@dcl/sdk/ecs'
 
 let debugToggleAt = 0
@@ -48,3 +48,5 @@ function handleDebugToggle(): void {
     toggleDebugPanel()
   }
 }
+
+

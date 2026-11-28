@@ -1,4 +1,4 @@
-﻿import { engine, InputAction, inputSystem, PointerEventType, Transform } from '@dcl/sdk/ecs'
+﻿import { engine, Transform } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
@@ -86,4 +86,5 @@ class CombatSystem {
 }
 
 export const combat = new CombatSystem()
+
 

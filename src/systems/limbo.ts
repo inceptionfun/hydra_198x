@@ -1,4 +1,4 @@
-﻿import { engine, Transform } from '@dcl/sdk/ecs'
+﻿// no engine import needed
 import { movePlayerTo } from '~system/RestrictedActions'
 import { SceneLayout, tuning } from '../config'
 import { audio } from '../core/audio'
@@ -61,3 +61,4 @@ class LimboController {
 }
 
 export const limbo = new LimboController()
+

@@ -1,5 +1,5 @@
 ﻿import { getPlayer, onEnterScene, onLeaveScene } from '@dcl/sdk/players'
-import { defaultTuning, getDamageScale, tuning } from '../config'
+import { defaultTuning, getDamageScale } from '../config'
 
 export type GamePhase = 'idle' | 'running' | 'victory' | 'defeat'
 
@@ -63,3 +63,4 @@ class SessionManager {
 }
 
 export const session = new SessionManager()
+
